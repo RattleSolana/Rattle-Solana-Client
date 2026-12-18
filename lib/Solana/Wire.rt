@@ -1,0 +1,201 @@
+// RATTLE: written in Rattle.
+//
+// Bounds-checked wire reading and writing.
+//
+// Everything a gossip node parses arrives from strangers on the internet, so
+// nothing here may index out of bounds or overflow. Readers take a buffer and
+// an offset and never fail loudly: reads past the end yield zero, and every
+// "advance" goes through `adv`, which returns the sentinel `BAD` once a
+// message turns out to be truncated. A parse is valid iff its final offset is
+// `ok`. Lengths taken from the wire are compared against the buffer size
+// *before* any arithmetic is done with them.
+//
+// To come with contracts: the lemma `masked` (a slot found by masking with a
+// power of two less one is in bounds), in AnTT.
+
+/// The "this parse failed" offset. Sticky: advancing from `BAD` stays `BAD`.
+pub const BAD: usize = 0x4000000000000000;
+
+pub fn ok(o: usize) -> bool {
+    o < BAD
+}
+
+/// Advances `o` by `n` bytes if the buffer has them.
+pub fn adv(b: &[u8], o: usize, n: usize) -> usize {
+    if n <= b.len() && o <= b.len() - n { o + n } else { BAD }
+}
+
+pub fn u8(b: &[u8], o: usize) -> u64 {
+    if o < b.len() { b[o] as u64 } else { 0 }
+}
+
+// Little-endian numbers; bytes past the end read as zero.
+pub fn u16(b: &[u8], o: usize) -> u64 {
+    le(b, o, 2)
+}
+
+pub fn u32(b: &[u8], o: usize) -> u64 {
+    le(b, o, 4)
+}
+
+pub fn u64(b: &[u8], o: usize) -> u64 {
+    le(b, o, 8)
+}
+
+fn le(b: &[u8], o: usize, width: usize) -> u64 {
+    let mut v: u64 = 0;
+    for i in 0..width {
+        if o < BAD {
+            v |= u8(b, o + i) << (8 * i);
+        }
+    }
+    v
+}
+
+/// Length in bytes of the LEB128 varint at `o`, or 0 if it is truncated or too long.
+pub fn varint_len(b: &[u8], o: usize) -> usize {
+    if o >= b.len() {
+        return 0;
+    }
+    for i in 0..10 {
+        if o + i < b.len() {
+            if b[o + i] & 0x80 == 0 {
+                return i + 1;
+            }
+        } else {
+            return 0;
+        }
+    }
+    0
+}
+
+/// Value of the LEB128 varint at `o` (also Solana's "short vec" length prefix).
+pub fn varint(b: &[u8], o: usize) -> u64 {
+    let mut v: u64 = 0;
+    if o >= b.len() {
+        return 0;
+    }
+    for i in 0..10 {
+        if o + i < b.len() {
+            let x = b[o + i];
+            // The shift amount is taken mod 64, so bytes past the ninth add nothing odd.
+            v |= ((x & 0x7f) as u64).wrapping_shl((7 * i) as u32);
+            if x & 0x80 == 0 {
+                return v;
+            }
+        } else {
+            return v;
+        }
+    }
+    v
+}
+
+pub fn skip_varint(b: &[u8], o: usize) -> usize {
+    let n = varint_len(b, o);
+    if n == 0 { BAD } else { adv(b, o, n) }
+}
+
+/// Skips `count` elements of `elem_size` bytes; `count` comes from the wire.
+pub fn skip_n(b: &[u8], o: usize, count: u64, elem_size: usize) -> usize {
+    // the product is formed only once it is known to fit the buffer
+    if count > b.len() as u64 || (elem_size != 0 && count as usize > b.len() / elem_size) {
+        BAD
+    } else {
+        adv(b, o, count as usize * elem_size)
+    }
+}
+
+/// Skips a bincode `Vec<T>` of fixed-size elements: u64 count, then the elements.
+pub fn skip_vec(b: &[u8], o: usize, elem_size: usize) -> usize {
+    skip_n(b, adv(b, o, 8), u64(b, o), elem_size)
+}
+
+/// Skips a "short vec" of fixed-size elements: varint count, then the elements.
+pub fn skip_short_vec(b: &[u8], o: usize, elem_size: usize) -> usize {
+    skip_n(b, skip_varint(b, o), varint(b, o), elem_size)
+}
+
+// ------------------------------------------------------------------ writers
+
+pub fn put_u16(b: &mut Vec<u8>, v: u64) {
+    b.extend_from_slice(&(v as u16).to_le_bytes());
+}
+
+pub fn put_u32(b: &mut Vec<u8>, v: u64) {
+    b.extend_from_slice(&(v as u32).to_le_bytes());
+}
+
+pub fn put_u64(b: &mut Vec<u8>, v: u64) {
+    b.extend_from_slice(&v.to_le_bytes());
+}
+
+pub fn put_varint(b: &mut Vec<u8>, v: u64) {
+    let mut x = v;
+    while x >= 0x80 {
+        b.push((x as u8) | 0x80);
+        x >>= 7;
+    }
+    b.push(x as u8);
+}
+
+/// True when `b[o .. o + n)` equals `c[p .. p + n)`; false if either is out of range.
+pub fn eq_at(b: &[u8], o: usize, c: &[u8], p: usize, n: usize) -> bool {
+    if adv(b, o, n) == BAD || adv(c, p, n) == BAD {
+        return false;
+    }
+    b[o..o + n] == c[p..p + n]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn numbers_round_trip() {
+        let mut out = Vec::new();
+        put_u16(&mut out, 0xbeef);
+        put_u32(&mut out, 0xdeadbeef);
+        put_u64(&mut out, 0x0123456789abcdef);
+        assert_eq!(u16(&out, 0), 0xbeef);
+        assert_eq!(u32(&out, 2), 0xdeadbeef);
+        assert_eq!(u64(&out, 6), 0x0123456789abcdef);
+        // past the end reads as zero
+        assert_eq!(u16(&out, 13), 0x01);
+        assert_eq!(u8(&out, 100), 0);
+    }
+
+    #[test]
+    fn varints() {
+        for v in [0u64, 1, 127, 128, 300, 16384, u64::MAX] {
+            let mut out = Vec::new();
+            put_varint(&mut out, v);
+            assert_eq!(varint(&out, 0), v);
+            assert_eq!(varint_len(&out, 0), out.len());
+            assert_eq!(skip_varint(&out, 0), out.len());
+        }
+        assert_eq!(varint_len(&[0x80, 0x80], 0), 0);
+        assert_eq!(skip_varint(&[0x80], 0), BAD);
+    }
+
+    #[test]
+    fn advancing_is_sticky_and_bounded() {
+        let b = [0u8; 10];
+        assert_eq!(adv(&b, 4, 6), 10);
+        assert_eq!(adv(&b, 5, 6), BAD);
+        assert_eq!(adv(&b, BAD, 0), BAD);
+        assert!(!ok(BAD));
+        // a huge count from the wire is refused before any multiplication
+        assert_eq!(skip_n(&b, 0, u64::MAX, 8), BAD);
+        let mut v = Vec::new();
+        put_u64(&mut v, 2);
+        v.extend_from_slice(&[1, 2, 3, 4]);
+        assert_eq!(skip_vec(&v, 0, 2), 12);
+        assert_eq!(skip_vec(&v, 0, 3), BAD);
+    }
+
+    #[test]
+    fn comparing() {
+        assert!(eq_at(b"xxabc", 2, b"abc", 0, 3));
+        assert!(!eq_at(b"xxabc", 3, b"abc", 0, 3));
+    }
+}

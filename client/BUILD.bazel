@@ -1,0 +1,12 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+# The node. Main.rt is the entry point.
+rattle_binary(
+    name = "rattlesol",
+    root = "Main.rt",
+    srcs = glob(["*.rt"]),
+    deps = [
+        "//lib",
+        "@rattle//library/std",
+    ],
+)

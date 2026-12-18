@@ -1,0 +1,287 @@
+// RATTLE: partly written.
+//
+// Written in Rattle: `Echo`, `parse_echo` and `ip_echo`.
+// Still reference source: the rest, in the comment at the bottom. It needs
+// Ed25519 and Crds first.
+
+use std::io::{Read, Write};
+use std::net::{Ipv4Addr, SocketAddr, SocketAddrV4, TcpStream};
+use std::time::Duration;
+
+use crate::Solana::Wire;
+
+/// What an entrypoint's IP echo service tells us about ourselves.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Echo {
+    pub ip: u32,
+    pub shred_version: u64,
+}
+
+/// Parses an IP echo reply: 4 zero bytes, IpAddr (u32 tag + 4 bytes for IPv4),
+/// Option<u16> shred version. Both fields are 0 on failure.
+pub fn parse_echo(resp: &[u8]) -> Echo {
+    if resp.len() < 12 || Wire::u32(resp, 4) != 0 {
+        return Echo { ip: 0, shred_version: 0 };
+    }
+    let me = (Wire::u8(resp, 8) << 24) | (Wire::u8(resp, 9) << 16) | (Wire::u8(resp, 10) << 8) | Wire::u8(resp, 11);
+    let shred = if Wire::u8(resp, 12) == 1 { Wire::u16(resp, 13) } else { 0 };
+    Echo { ip: me as u32, shred_version: shred }
+}
+
+/// Asks an entrypoint (over TCP, on its gossip port) for our public IP
+/// address and the cluster's shred version. Both are 0 on failure.
+pub fn ip_echo(ip: u32, port: u16) -> Echo {
+    let failed = Echo { ip: 0, shred_version: 0 };
+    let address = SocketAddr::V4(SocketAddrV4::new(Ipv4Addr::from(ip), port));
+    let timeout = Duration::from_millis(3000);
+    let Ok(mut stream) = TcpStream::connect_timeout(&address, timeout) else {
+        return failed;
+    };
+    if stream.set_read_timeout(Some(timeout)).is_err() || stream.set_write_timeout(Some(timeout)).is_err() {
+        return failed;
+    }
+    // 4 zero bytes, an empty IpEchoServerMessage (two [u16; 4]), newline
+    let mut req = [0u8; 21];
+    req[20] = 10;
+    let _ = stream.write_all(&req);
+    let mut resp = Vec::new();
+    let mut chunk = [0u8; 64];
+    for _ in 0..8 {
+        if resp.len() >= 15 {
+            break;
+        }
+        match stream.read(&mut chunk) {
+            Ok(0) | Err(_) => break,
+            Ok(n) => resp.extend_from_slice(&chunk[..n]),
+        }
+    }
+    parse_echo(&resp)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_a_reply() {
+        let echo = parse_echo(&[0, 0, 0, 0, 0, 0, 0, 0, 203, 0, 113, 7, 1, 0x2b, 0xc3]);
+        assert_eq!(Ipv4Addr::from(echo.ip), Ipv4Addr::new(203, 0, 113, 7));
+        assert_eq!(echo.shred_version, 0xc32b);
+    }
+
+    #[test]
+    fn rejects_ipv6_and_short_replies() {
+        assert_eq!(parse_echo(&[0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0]).ip, 0);
+        assert_eq!(parse_echo(&[0, 0, 0, 0]).ip, 0);
+    }
+}
+
+/* ======================================================================
+   NOT YET IN RATTLE: reference source for the rest of this module (not Rattle, not compiled).
+   ======================================================================
+
+import Sys
+import Crypto.Sha256
+import Crypto.Ed25519
+import Solana.Wire
+import Solana.Crds
+
+/-!
+# The gossip protocol: messages this node sends
+
+A gossip message is a bincode-encoded `Protocol` enum in one UDP datagram:
+
+    0 PullRequest(CrdsFilter, CrdsValue)   "send me what I am missing"
+    1 PullResponse(Pubkey, Vec<CrdsValue>)
+    2 PushMessage(Pubkey, Vec<CrdsValue>)
+    3 PruneMessage
+    4 PingMessage(Ping)                    liveness / anti-spoofing challenge
+    5 PongMessage(Pong)
+
+To join, a node sends pull requests carrying its own signed `ContactInfo`
+and a bloom filter of the record hashes it already holds. Peers first
+challenge the sender's address with a ping; once it answers with the right
+pong they start replying with the records the filter says are missing.
+-/
+
+namespace Gossip
+
+open Wire
+
+/-- The client id this implementation advertises in its version ("LN"). -/
+def clientId : UInt64 := 0x4c4e
+
+def versionMajor : UInt64 := 0
+def versionMinor : UInt64 := 19
+def versionPatch : UInt64 := 0
+
+/-- Our `CrdsData::ContactInfo`: identity, software version, the gossip socket
+and, if `tvuPort` is not 0, the socket shreds should be sent to (naming it is
+what makes validators include this node when they relay blocks), if `votePort`
+is not 0, the socket where it takes other validators' votes, and if `tpuPort` is
+not 0, the one where it takes transactions over QUIC (from senders, and those
+validators pass on). -/
+def contactInfo (pubkey : ByteArray) (wallclockMs outsetUs shredVersion : UInt64) (ip : UInt32)
+    (port tvuPort votePort repairPort tpuPort : UInt16) : ByteArray := Id.run do
+  let mut b := ByteArray.emptyWithCapacity 128
+  b := putU32 b 11
+  b := b ++ pubkey
+  b := putVarint b wallclockMs
+  b := putU64 b outsetUs
+  b := putU16 b shredVersion
+  b := putVarint b versionMajor
+  b := putVarint b versionMinor
+  b := putVarint b versionPatch
+  b := putU32 b 0
+  b := putU32 b 0
+  b := putVarint b clientId
+  -- one IPv4 address
+  b := b.push 1
+  b := putU32 b 0
+  b := b.push (ip >>> 24).toUInt8
+  b := b.push (ip >>> 16).toUInt8
+  b := b.push (ip >>> 8).toUInt8
+  b := b.push ip.toUInt8
+  -- sockets, in order of port: (kind, address index, port as an offset from the previous entry).
+  -- Kind 0 is gossip, 4 where repair requests are answered, 7 and 8 where transactions are taken (passed
+  -- on, and sent), 10 where shreds are received, 13 where votes are taken.
+  let mut sockets : Array (UInt64 × UInt8) := #[(port.toUInt64, 0)]
+  if repairPort != 0 then
+    sockets := sockets.push (repairPort.toUInt64, 4)
+  if tpuPort != 0 then
+    sockets := (sockets.push (tpuPort.toUInt64, 7)).push (tpuPort.toUInt64, 8)
+  if tvuPort != 0 then
+    sockets := sockets.push (tvuPort.toUInt64, 10)
+  if votePort != 0 then
+    sockets := sockets.push (votePort.toUInt64, 13)
+  b := b.push sockets.size.toUInt8
+  let mut last : UInt64 := 0
+  let mut written : UInt64 := 0
+  for _ in sockets do
+    -- the next is the one of the lowest port not yet written
+    let mut next : Nat := 0
+    let mut lowest : UInt64 := 0x10000
+    let mut kind : UInt8 := 0
+    for h : k in [0:sockets.size] do
+      if (written >>> k.toUInt64) &&& 1 == 0 && sockets[k].1 < lowest then
+        next := k
+        lowest := sockets[k].1
+        kind := sockets[k].2
+    written := written ||| (1 <<< next.toUInt64)
+    b := putVarint ((b.push kind).push 0) (lowest - last)
+    last := lowest
+  -- no extensions
+  b := b.push 0
+  return b
+
+/-- A `CrdsValue`: the signature over the data, then the data. -/
+def signValue (seed pubkey data : ByteArray) : ByteArray :=
+  Ed25519.sign seed pubkey data ++ data
+
+/-- FNV-1a keyed by the bloom key: the hash function of Solana's bloom filters. -/
+def fnv (data : ByteArray) (off len : Nat) (key : UInt64) (inside : len ≤ data.size ∧ off ≤ data.size - len) : UInt64 := Id.run do
+  let mut h := key
+  for hi : i in [off:off + len] do
+    have : i < off + len := hi.upper
+    h := (h ^^^ data[i].toUInt64) * 0x100000001b3
+  return h
+
+def bloomBits : Nat := 6144
+def bloomKeys : Nat := 3
+
+def zeroBloom : ByteArray := Id.run do
+  let mut b := ByteArray.emptyWithCapacity (bloomBits / 8)
+  for _ in [0:bloomBits / 8] do
+    b := b.push 0
+  return b
+
+/-- Marks the 32-byte hash at `hashes[off ..]` in the filter `bits`. -/
+def bloomAdd (bits : ByteArray) (keys : Array UInt64) (hashes : ByteArray) (off : Nat) : ByteArray := Id.run do
+  let mut out := bits
+  if inside : 32 ≤ hashes.size ∧ off ≤ hashes.size - 32 then
+    for k in keys do
+      let pos := (fnv hashes off 32 k inside % bloomBits.toUInt64).toNat
+      if h : pos / 8 < out.size then
+        out := out.set (pos / 8) (out[pos / 8] ||| ((1 : UInt8) <<< (pos % 8).toUInt8))
+  return out
+
+def popcount (bits : ByteArray) : UInt64 := Id.run do
+  let mut n : UInt64 := 0
+  for x in bits do
+    let mut v := x
+    while v != 0 do
+      n := n + (v &&& 1).toUInt64
+      v := v >>> 1
+  return n
+
+/-- `Protocol::PullRequest`: a bloom filter over the hashes we hold whose top
+`maskBits` bits equal `partition`, plus our signed contact info. -/
+def pullRequest (keys : Array UInt64) (bits : ByteArray) (partition : UInt64) (maskBits : UInt64)
+    (signedContact : ByteArray) : ByteArray := Id.run do
+  let mut b := ByteArray.emptyWithCapacity 1200
+  b := putU32 b 0
+  -- Bloom { keys: Vec<u64>, bits: BitVec<u64>, num_bits_set: u64 }
+  b := putU64 b keys.size.toUInt64
+  for k in keys do
+    b := putU64 b k
+  b := b.push 1
+  b := putU64 b (bits.size / 8).toUInt64
+  b := b ++ bits
+  b := putU64 b (bits.size * 8).toUInt64
+  b := putU64 b (popcount bits)
+  -- mask: the partition in the top bits, ones below
+  let mask := (partition <<< (64 - maskBits)) ||| (0xFFFFFFFFFFFFFFFF >>> maskBits)
+  b := putU64 b mask
+  b := putU32 b maskBits
+  return b ++ signedContact
+
+/-- `Protocol::PushMessage` carrying one record: the sender, then a list of signed records. -/
+def pushMessage (pubkey value : ByteArray) : ByteArray :=
+  putU64 (putU32 (ByteArray.emptyWithCapacity (44 + value.size)) 2 ++ pubkey) 1 ++ value
+
+/-- The response a ping demands: the hash of its token, signed. -/
+def pong (seed pubkey token : ByteArray) : ByteArray :=
+  let h := Sha256.hash ("SOLANA_PING_PONG".toUTF8 ++ token)
+  (putU32 (ByteArray.emptyWithCapacity 132) 5 ++ pubkey ++ h) ++ Ed25519.sign seed pubkey h
+
+/-- What an entrypoint's IP echo service tells us about ourselves. -/
+structure Echo where
+  ip : UInt32
+  shredVersion : UInt64
+
+/-- Asks an entrypoint (over TCP, on its gossip port) for our public IP
+address and the cluster's shred version. Both are 0 on failure. -/
+def ipEcho (ip : UInt32) (port : UInt16) : IO Echo := do
+  let fd ← Sys.tcpSocket
+  if Sys.isErr fd then
+    return ⟨0, 0⟩
+  Sys.setTimeout fd 20 3000
+  Sys.setTimeout fd 21 3000
+  let r ← Sys.connect fd ip port
+  if Sys.isErr r then
+    Sys.close fd
+    return ⟨0, 0⟩
+  -- 4 zero bytes, an empty IpEchoServerMessage (two [u16; 4]), newline
+  let mut req := ByteArray.emptyWithCapacity 21
+  for _ in [0:20] do
+    req := req.push 0
+  req := req.push 10
+  let _ ← Sys.write fd req
+  let mut resp := ByteArray.empty
+  for _ in [0:8] do
+    if resp.size >= 15 then
+      break
+    let chunk ← Sys.read fd 64
+    if chunk.size == 0 then
+      break
+    resp := resp ++ chunk
+  Sys.close fd
+  -- 4 zero bytes, IpAddr (u32 tag + 4 bytes for IPv4), Option<u16> shred version
+  if resp.size < 12 || u32 resp 4 != 0 then
+    return ⟨0, 0⟩
+  let me := ((u8 resp 8 <<< 24) ||| (u8 resp 9 <<< 16) ||| (u8 resp 10 <<< 8) ||| u8 resp 11).toUInt32
+  let shred := if u8 resp 12 == 1 then u16 resp 13 else 0
+  return ⟨me, shred⟩
+
+end Gossip
+*/

@@ -1,0 +1,13 @@
+// The root of the `lib` crate.
+//
+// A module is listed here only once it is written in Rattle (first line
+// "// RATTLE:"). The other files in lib/ are reference source in another
+// language, waiting to be written in Rattle, so the compiler doesn't read them.
+//
+// The Rust dialect: overflows and bad indices abort, and Rattle proves the code
+// memory safe without hand-written proofs. Contracts come later, file by file.
+#![dialect(Rust)]
+#![targets("x86_64-linux")]
+
+pub mod Crypto;
+pub mod Solana;

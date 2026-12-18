@@ -1,0 +1,2 @@
+# Local options, such as Rattle's build settings, go in user.bazelrc.
+try-import %workspace%/user.bazelrc

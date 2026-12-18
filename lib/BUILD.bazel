@@ -1,0 +1,10 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+# The library. Lib.rt lists the modules that are compiled.
+rattle_library(
+    name = "lib",
+    root = "Lib.rt",
+    srcs = glob(["**/*.rt"]),
+    visibility = ["//visibility:public"],
+    deps = ["@rattle//library/std"],
+)

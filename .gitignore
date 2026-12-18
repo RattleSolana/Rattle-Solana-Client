@@ -1,0 +1,7 @@
+/refs/
+/bazel-*
+/MODULE.bazel.lock
+/build/
+/target/
+.DS_Store
+.impeccable/

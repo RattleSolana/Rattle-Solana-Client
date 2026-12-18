@@ -1,0 +1,4 @@
+// lib/Solana: modules written (or partly written) in Rattle. See docs/WRITING-MODULES.md.
+
+pub mod Gossip;
+pub mod Wire;

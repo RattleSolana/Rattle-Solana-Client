@@ -1,0 +1,12 @@
+"""rattlesol: a Solana validator client written in Rattle."""
+
+module(name = "rattlesol")
+
+bazel_dep(name = "rattle")
+
+# Point this at your checkout of https://github.com/anthropics/rattle (its inner `rattle/` folder).
+# scripts/setup.sh clones it into refs/.
+local_path_override(
+    module_name = "rattle",
+    path = "refs/rattle/rattle",
+)

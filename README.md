@@ -8,6 +8,7 @@
   <a href="#what-it-does">What it does</a> ·
   <a href="#install">Install</a> ·
   <a href="#how-it-works">How it works</a> ·
+  <a href="#rattle-amm">Rattle AMM</a> ·
   <a href="#repository-map">Repository map</a> ·
   <a href="#limits-and-roadmap">Roadmap</a> ·
   <a href="#license">License</a>
@@ -21,6 +22,7 @@
 |---|---|
 | **The client** (`rattlesol`) | A Solana node written in Rattle, in `client/` |
 | **The library** | The protocol, cryptography and encodings it is built from, in `lib/` |
+| **Rattle AMM** | A constant-product token exchange and launchpad program for Solana, with its specification, in `amm/` |
 
 ## What it does
 
@@ -83,6 +85,47 @@ Everything a node parses arrives from strangers on the internet, so `lib/Solana/
 
 `lib/Lib.rt` lists the modules that are compiled, and `lib/Crypto.rt` and `lib/Solana.rt` list those of their folders.
 
+## Rattle AMM
+
+Rattle AMM is a token exchange and launchpad program for Solana. Each pool holds two tokens and prices swaps on a constant product: the product of the two reserves never decreases. Liquidity providers receive LP tokens for their share of a pool and burn them to withdraw. A launch opens a pool on a curve from its first trade, so a new token's supply goes straight into the pool.
+
+### Instructions
+
+| Tag | Instruction and arguments | Accounts |
+|---|---|---|
+| 0 | **OpenPool** `bump, fee` | pool (signer), authority, mints, vaults, LP mint, programs |
+| 1 | **Deposit** `maxA, maxB, minShares` | user, pool, authority, mints, vaults, the user's token accounts, LP mint, the user's LP account, programs |
+| 2 | **Swap** `direction, amountIn, minOut` | user, pool, authority, mints, vaults, the user's token accounts, programs |
+| 3 | **Withdraw** `shares, minA, minB` | as Deposit |
+| 4 | **OpenCurve** `bump, fee, virtualB, amountA` | as OpenPool without the LP mint, then the creator (signer) and their token account |
+
+The pool authority is the program-derived address with seeds `["auth", pool, bump]`, and only it can mint the pool's LP token.
+
+### Safety rules
+
+- **Vaults** are token accounts owned by the pool authority, empty when opened, with no delegate or close authority.
+- **Token-2022 mints** are refused if they have transfer fees, transfer hooks, permanent delegates, default-frozen accounts, pausing or unknown extensions, any of which could put vault balances out of sync.
+- **Accounts** must be distinct, and the mints, vaults, LP mint and authority must match the pool's record.
+- **Deposits**: the scarcer side sets the shares, and the depositor pays their cost rounded up.
+- **The first deposit** computes √(a·b) without overflow, and the pool keeps 1,000 shares permanently.
+- **Opening a pool** needs the pool account's own signature, and decimals are read from the mints, never from the instruction.
+
+### The specification
+
+The specification in `amm/AmmSpec` states the program's guarantees:
+
+- **Swap**: the output equals the constant-product formula's and meets the trader's minimum, the reserve product never decreases, and the output reserve stays positive.
+- **Deposit**: the shares match the formula, each payment is rounded up and within the stated maximum, and no reserve's amount per share decreases.
+- **Withdraw**: each payout is rounded down and within its reserve, both reserves stay positive, the 1,000 locked shares stay in the pool, and the value of each remaining share never decreases.
+
+| Folder | Contents |
+|---|---|
+| `amm/LeanAmm/` | The program: instructions, the pool formulas, and the checks on accounts and mints |
+| `amm/AmmSpec/` | The specification of the program and its formulas |
+| `amm/AmmProofs/` | The proofs that the program meets its specification |
+| `amm/RefProgs/`, `amm/Refine*.rt` | The refinement from the program's source to its compiled form |
+| `amm/verification/` | Checks of the program's builds |
+
 ## Repository map
 
 | Path | Contents |
@@ -92,6 +135,7 @@ Everything a node parses arrives from strangers on the internet, so `lib/Solana/
 | `lib/Solana/` | The protocol: wire format, gossip, CRDS, shreds, entries, blocks, transactions, snapshots, the bank, the sBPF VM, voting |
 | `lib/Net/` | DNS, UDP, QUIC, TLS, HTTP, io_uring and XDP |
 | `lib/Encoding/` | Base58, Base64, hex, JSON, protobuf, tar, zstd |
+| `amm/` | Rattle AMM: the program, its specification and proofs |
 | `docs/` | Architecture, building, roadmap, writing modules, verification |
 | `scripts/` | Setup, build and check scripts |
 
@@ -110,6 +154,6 @@ Rattle itself is a research preview and not security audited. Do not run the cli
 
 ## License
 
-Apache-2.0: see [LICENSE](LICENSE). Some files in `client/` and `lib/` are under the MIT license in [THIRD_PARTY_LICENSE](THIRD_PARTY_LICENSE).
+Apache-2.0: see [LICENSE](LICENSE). Some files in `client/` and `lib/` are under the MIT license in [THIRD_PARTY_LICENSE](THIRD_PARTY_LICENSE). `amm/` is under Apache-2.0, and its attribution notices are in [amm/NOTICE](amm/NOTICE).
 
 Rattle Client is not affiliated with or endorsed by Anthropic, Solana Labs or the Solana Foundation.

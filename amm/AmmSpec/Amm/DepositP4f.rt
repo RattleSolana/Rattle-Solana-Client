@@ -5,7 +5,7 @@ set_option linter.unusedSimpArgs false
 namespace Spec.Amm
 open LeanSVM
 
-local notation "is" => Built.lean_amm.insns
+local notation "is" => Built.rattle_amm.insns
 
 section agree
 variable {e s : SvmState}
@@ -57,7 +57,7 @@ theorem u8_toU64_inj (a b : UInt8) : a.toUInt64 = b.toUInt64 ↔ a = b := by
   · intro e; rw [e]
 
 section
-open LeanSVM.Math LeanSVM.CPI LeanAmm
+open LeanSVM.Math LeanSVM.CPI RattleAMM
 
 /-- A first deposit: the mints checked again, the shares from `firstShares`, then `drest5`'s text. -/
 def drest4f (a0 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 pA pB : UInt64) (maxA maxB minShares : UInt64)
@@ -162,11 +162,11 @@ theorem dphase4f {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
     sstep [hk2, hda, this]
     exact fin_exit (pc := 2461) (by simp) h (by simp [fail_apply, andThen_err, set_apply, code]) (by simp only [after, fail_apply, andThen_err]; exact hag2)
   rw [hdb] at hag2
-  sstep [hk2, hda, hdb, beq_self_eq_true, Bool.and_self, LeanAmm.locked]
+  sstep [hk2, hda, hdb, beq_self_eq_true, Bool.and_self, RattleAMM.locked]
   iterate 5 bstep [hdb, u8_toU64_inj, hmA, x2_0, x2_6, x2_7, x2_8, x2_9, x2_10]
   generalize hE2 : (E.writeU64 8589942776 decA.toUInt64).writeU64 8589942776 decB.toUInt64 = E2 at h hag2
   obtain ⟨rg6, h, y6, y7, y8, y9, y10⟩ : ∃ rg6 : Nat → UInt64, Halts is ⟨rg6, 2364, [f], E2⟩ o ∧
-      rg6 6 = LeanAmm.firstShares maxA maxB ∧ rg6 7 = maxB ∧ rg6 8 = maxA ∧ rg6 9 = c1 ∧ rg6 10 = 0x200002000 := by
+      rg6 6 = RattleAMM.firstShares maxA maxB ∧ rg6 7 = maxB ∧ rg6 8 = maxA ∧ rg6 9 = c1 ∧ rg6 10 = 0x200002000 := by
     by_cases hfs : maxB ≤ 18446744073709551615 / maxA
     · iterate 2 bstep [hfs, x2_0, x2_6, x2_7, x2_8, x2_9, x2_10]
       obtain ⟨w1, ew1, rw1, hW1, y1_0, y1_6, y1_7, y1_8, y1_9, y1_10, h⟩ :=
@@ -176,7 +176,7 @@ theorem dphase4f {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
       simp only [set_apply] at hw1 y1_0 y1_6 y1_7 y1_8 y1_9 y1_10
       simp [x2_0, x2_6, x2_7, x2_8, x2_9, x2_10] at hw1 y1_6 y1_7 y1_8 y1_9 y1_10
       iterate 2 bstep [y1_0, y1_6, y1_7, y1_8, y1_9, y1_10]
-      exact ⟨_, h, by simp [set_apply, y1_0, hw1, LeanAmm.firstShares, hfs], by simp [set_apply, y1_7],
+      exact ⟨_, h, by simp [set_apply, y1_0, hw1, RattleAMM.firstShares, hfs], by simp [set_apply, y1_7],
         by simp [set_apply, y1_8], by simp [set_apply, y1_9], by simp [set_apply, y1_10]⟩
     · iterate 1 bstep [hfs, x2_0, x2_6, x2_7, x2_8, x2_9, x2_10]
       obtain ⟨w1, ew1, rw1, hW1, y1_0, y1_6, y1_7, y1_8, y1_9, y1_10, h⟩ :=
@@ -193,9 +193,9 @@ theorem dphase4f {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
       simp only [set_apply] at hw2 y2_0 y2_6 y2_7 y2_8 y2_9 y2_10
       simp [y1_0, y1_6, y1_7, y1_8, y1_9, y1_10] at hw2 y2_6 y2_7 y2_8 y2_9 y2_10
       iterate 3 bstep [y2_0, y2_6, y2_7, y2_8, y2_9, y2_10]
-      exact ⟨_, h, by simp [set_apply, y2_0, y2_6, hw1, hw2, LeanAmm.firstShares, hfs, y1_0], by simp [set_apply, y2_7],
+      exact ⟨_, h, by simp [set_apply, y2_0, y2_6, hw1, hw2, RattleAMM.firstShares, hfs, y1_0], by simp [set_apply, y2_7],
         by simp [set_apply, y2_8], by simp [set_apply, y2_9], by simp [set_apply, y2_10]⟩
-  generalize hshv : LeanAmm.firstShares maxA maxB = shares at *
+  generalize hshv : RattleAMM.firstShares maxA maxB = shares at *
   have hsm : shares + 18446744073709550616 = shares - 1000 := by rw [UInt64.sub_eq_add_neg]; rfl
   bstep [y6, y7, y8, y9, y10]
   by_cases hsg : 1000 < shares

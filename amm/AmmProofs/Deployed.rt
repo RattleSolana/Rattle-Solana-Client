@@ -5,13 +5,13 @@ import AmmSpec.Amm.AmmFinal
 # A run of the deployed bytes that exits with 0 is a successful run of the source
 
 `bytecode_succeeds` joins `Spec.Amm.amm_refines_cpi` with `nz_entry`: a run of the build's instruction words
-(`Spec.Built.lean_amm`, from `build/lean_amm.so`, sha256 `c4f6e7e8…cfb48a`) that exits with 0 corresponds to a run of
-`LeanAmm.entrypoint` that succeeds and leaves every byte from `inputStart` up as the build did. Its assumptions are
+(`Spec.Built.rattle_amm`, from `build/rattle_amm.so`, sha256 `c4f6e7e8…cfb48a`) that exits with 0 corresponds to a run of
+`RattleAMM.entrypoint` that succeeds and leaves every byte from `inputStart` up as the build did. Its assumptions are
 `amm_refines_cpi`'s: the input is one `AmmIx` lists, and the runtime's handling of calls has the three properties
 stated in `AmmSpec/Amm/AmmFinal.lean`. It assumes nothing about what the called programs do.
 
 `nz_entry`: the source never fails with code 0 (every error it raises is a nonzero constant, or the nonzero code of
-a failed call), so code 0 means the source succeeded. Proven here by walking the source, `LeanAmm.entrypoint` and
+a failed call), so code 0 means the source succeeded. Proven here by walking the source, `RattleAMM.entrypoint` and
 every function it calls (`NZ`, `nz_basic`).
 
 `bytecode_ok` adds `entrypoint_ok`'s conclusion, `EntrypointDone`, under the token and System programs' specs
@@ -162,24 +162,24 @@ macro_rules
       | split))
 
 theorem nz_ext_aux : ∀ (n : Nat) (fuel : UInt64), fuel.toNat = n → ∀ data off stop,
-    NZ (LeanAmm.extensionsHarmless data off stop fuel) := by
+    NZ (RattleAMM.extensionsHarmless data off stop fuel) := by
   intro n
   induction n with
   | zero =>
     intro fuel hf data off stop
     have : fuel = 0 := UInt64.toNat_inj.mp (by simpa using hf)
     subst this
-    rw [LeanAmm.extensionsHarmless]; simp only [dite_true]; exact nz_pure _
+    rw [RattleAMM.extensionsHarmless]; simp only [dite_true]; exact nz_pure _
   | succ n ih =>
     intro fuel hf data off stop
     have h0 : fuel ≠ 0 := by intro e; subst e; simp at hf
     have hf' : (fuel - 1).toNat = n := by
       rw [UInt64.toNat_sub_of_le _ _ (UInt64.le_iff_toNat_le.mpr (by simp; omega))]; simp; omega
-    rw [LeanAmm.extensionsHarmless]; simp only [h0, dite_false]
+    rw [RattleAMM.extensionsHarmless]; simp only [h0, dite_false]
     nz_basic
     all_goals exact ih _ hf' _ _ _
 
-theorem nz_ext (data off stop fuel : UInt64) : NZ (LeanAmm.extensionsHarmless data off stop fuel) :=
+theorem nz_ext (data off stop fuel : UInt64) : NZ (RattleAMM.extensionsHarmless data off stop fuel) :=
   nz_ext_aux _ fuel rfl data off stop
 
 theorem nz_pubkeyEq (a b : Ptr) : NZ (pubkeyEq a b) := by unfold pubkeyEq; nz_basic
@@ -193,44 +193,44 @@ theorem nz_mulDiv64 (a b c : UInt64) : NZ (Math.mulDiv64 a b c) := by unfold Mat
 theorem nz_mulDiv64Ceil (a b c : UInt64) : NZ (Math.mulDiv64Ceil a b c) := by unfold Math.mulDiv64Ceil; nz_basic
 theorem nz_parseIxOnly (a : Ptr) : NZ (Input.parseIxOnly a) := by unfold Input.parseIxOnly; nz_basic
 
-theorem nz_tokenProgramAt (a : AccountView) (i1 : UInt8) (a1 : AccountView) (i2 : UInt8) (a2 : AccountView) : NZ (LeanAmm.tokenProgramAt a i1 a1 i2 a2) := by unfold LeanAmm.tokenProgramAt; nz_basic
+theorem nz_tokenProgramAt (a : AccountView) (i1 : UInt8) (a1 : AccountView) (i2 : UInt8) (a2 : AccountView) : NZ (RattleAMM.tokenProgramAt a i1 a1 i2 a2) := by unfold RattleAMM.tokenProgramAt; nz_basic
 theorem nz_systemAllocateSigned (a b : AccountView) (sp : UInt64) (t : UInt32) (k : Ptr) (bump : UInt8) : NZ (CPI.systemAllocateSigned a b sp t k bump) := by unfold CPI.systemAllocateSigned; nz_basic
 theorem nz_tokenTransferChecked (a b c d e : AccountView) (amt : UInt64) (dec : UInt8) : NZ (CPI.tokenTransferChecked a b c d e amt dec) := by unfold CPI.tokenTransferChecked; nz_basic
 theorem nz_tokenTransferCheckedSigned (a b c d e : AccountView) (amt : UInt64) (dec : UInt8) (t : UInt32) (k : Ptr) (bump : UInt8) : NZ (CPI.tokenTransferCheckedSigned a b c d e amt dec t k bump) := by unfold CPI.tokenTransferCheckedSigned; nz_basic
 theorem nz_tokenMintToSigned (a b c d : AccountView) (amt : UInt64) (t : UInt32) (k : Ptr) (bump : UInt8) : NZ (CPI.tokenMintToSigned a b c d amt t k bump) := by unfold CPI.tokenMintToSigned; nz_basic
 theorem nz_tokenBurn (a b c d : AccountView) (amt : UInt64) : NZ (CPI.tokenBurn a b c d amt) := by unfold CPI.tokenBurn; nz_basic
-theorem nz_checkMint (a b : AccountView) : NZ (LeanAmm.checkMint a b) := by unfold LeanAmm.checkMint; nz_basic
-theorem nz_checkVault (a b c d : AccountView) : NZ (LeanAmm.checkVault a b c d) := by unfold LeanAmm.checkVault; nz_basic
-theorem nz_checkLpMint (a b c : AccountView) : NZ (LeanAmm.checkLpMint a b c) := by unfold LeanAmm.checkLpMint; nz_basic
-theorem nz_checkPool (a : AccountView) (p : Ptr) : NZ (LeanAmm.checkPool a p) := by unfold LeanAmm.checkPool; nz_basic
-theorem nz_requireRecorded (a b : AccountView) (o : UInt64) : NZ (LeanAmm.requireRecorded a b o) := by unfold LeanAmm.requireRecorded; nz_basic
-theorem nz_nextDistinct (a : AccountView) : NZ (LeanAmm.nextDistinct a) := by unfold LeanAmm.nextDistinct; nz_basic
-theorem nz_swapStep (a b c d : UInt64) (f : UInt16) : NZ (LeanAmm.swapStep a b c d f) := by unfold LeanAmm.swapStep; nz_basic
-theorem nz_depositStep (a b c d e f : UInt64) : NZ (LeanAmm.depositStep a b c d e f) := by unfold LeanAmm.depositStep; nz_basic
-theorem nz_withdrawStep (a b c d e f : UInt64) : NZ (LeanAmm.withdrawStep a b c d e f) := by unfold LeanAmm.withdrawStep; nz_basic
-theorem nz_openCore (a : AccountView) (p i : Ptr) (w : Bool) : NZ (LeanAmm.openCore a p i w) := by unfold LeanAmm.openCore; nz_basic
-theorem nz_liquidityAccounts (a : AccountView) (p : Ptr) : NZ (LeanAmm.liquidityAccounts a p) := by unfold LeanAmm.liquidityAccounts; nz_basic
-theorem nz_openPool (a : AccountView) (p i : Ptr) (l : UInt64) : NZ (LeanAmm.openPool a p i l) := by unfold LeanAmm.openPool; nz_basic
-theorem nz_openCurve (a : AccountView) (p i : Ptr) (l : UInt64) : NZ (LeanAmm.openCurve a p i l) := by unfold LeanAmm.openCurve; nz_basic
-theorem nz_deposit (a : AccountView) (p i : Ptr) (l : UInt64) : NZ (LeanAmm.deposit a p i l) := by unfold LeanAmm.deposit; nz_basic
-theorem nz_withdraw (a : AccountView) (p i : Ptr) (l : UInt64) : NZ (LeanAmm.withdraw a p i l) := by unfold LeanAmm.withdraw; nz_basic
-theorem nz_swap (a : AccountView) (p i : Ptr) (l : UInt64) : NZ (LeanAmm.swap a p i l) := by unfold LeanAmm.swap; nz_basic
-theorem nz_entry (input : Ptr) : NZ (LeanAmm.entrypoint input) := by unfold LeanAmm.entrypoint; nz_basic
+theorem nz_checkMint (a b : AccountView) : NZ (RattleAMM.checkMint a b) := by unfold RattleAMM.checkMint; nz_basic
+theorem nz_checkVault (a b c d : AccountView) : NZ (RattleAMM.checkVault a b c d) := by unfold RattleAMM.checkVault; nz_basic
+theorem nz_checkLpMint (a b c : AccountView) : NZ (RattleAMM.checkLpMint a b c) := by unfold RattleAMM.checkLpMint; nz_basic
+theorem nz_checkPool (a : AccountView) (p : Ptr) : NZ (RattleAMM.checkPool a p) := by unfold RattleAMM.checkPool; nz_basic
+theorem nz_requireRecorded (a b : AccountView) (o : UInt64) : NZ (RattleAMM.requireRecorded a b o) := by unfold RattleAMM.requireRecorded; nz_basic
+theorem nz_nextDistinct (a : AccountView) : NZ (RattleAMM.nextDistinct a) := by unfold RattleAMM.nextDistinct; nz_basic
+theorem nz_swapStep (a b c d : UInt64) (f : UInt16) : NZ (RattleAMM.swapStep a b c d f) := by unfold RattleAMM.swapStep; nz_basic
+theorem nz_depositStep (a b c d e f : UInt64) : NZ (RattleAMM.depositStep a b c d e f) := by unfold RattleAMM.depositStep; nz_basic
+theorem nz_withdrawStep (a b c d e f : UInt64) : NZ (RattleAMM.withdrawStep a b c d e f) := by unfold RattleAMM.withdrawStep; nz_basic
+theorem nz_openCore (a : AccountView) (p i : Ptr) (w : Bool) : NZ (RattleAMM.openCore a p i w) := by unfold RattleAMM.openCore; nz_basic
+theorem nz_liquidityAccounts (a : AccountView) (p : Ptr) : NZ (RattleAMM.liquidityAccounts a p) := by unfold RattleAMM.liquidityAccounts; nz_basic
+theorem nz_openPool (a : AccountView) (p i : Ptr) (l : UInt64) : NZ (RattleAMM.openPool a p i l) := by unfold RattleAMM.openPool; nz_basic
+theorem nz_openCurve (a : AccountView) (p i : Ptr) (l : UInt64) : NZ (RattleAMM.openCurve a p i l) := by unfold RattleAMM.openCurve; nz_basic
+theorem nz_deposit (a : AccountView) (p i : Ptr) (l : UInt64) : NZ (RattleAMM.deposit a p i l) := by unfold RattleAMM.deposit; nz_basic
+theorem nz_withdraw (a : AccountView) (p i : Ptr) (l : UInt64) : NZ (RattleAMM.withdraw a p i l) := by unfold RattleAMM.withdraw; nz_basic
+theorem nz_swap (a : AccountView) (p i : Ptr) (l : UInt64) : NZ (RattleAMM.swap a p i l) := by unfold RattleAMM.swap; nz_basic
+theorem nz_entry (input : Ptr) : NZ (RattleAMM.entrypoint input) := by unfold RattleAMM.entrypoint; nz_basic
 
 
 open Spec Spec.Amm in
 /-- **A run of the build that exits with 0 is a successful run of the source with the same account bytes.** For an
-input `AmmIx` lists and a handler with `amm_refines_cpi`'s three properties, a run of `build/lean_amm.so`'s
-instructions that exits with 0 corresponds to a run of `LeanAmm.entrypoint` that succeeds and leaves every byte from
+input `AmmIx` lists and a handler with `amm_refines_cpi`'s three properties, a run of `build/rattle_amm.so`'s
+instructions that exits with 0 corresponds to a run of `RattleAMM.entrypoint` that succeeds and leaves every byte from
 `inputStart` up as the build did. -/
 theorem bytecode_succeeds {env env' : SvmState} {fuel : Nat}
-    (hl : Loaded Built.lean_amm env) (hix : AmmIx env)
+    (hl : Loaded Built.rattle_amm env) (hix : AmmIx env)
     (hH : CpiSeesContents env.cpiHandler) (hL : CpiLensBounded env.cpiHandler) (hK : CpiKeepsLens env.cpiHandler)
-    (hrun : run Built.lean_amm fuel (start Built.lean_amm env) = some (.exit 0 env')) :
-    ∃ s', LeanAmm.entrypoint inputStart env = .ok () s' ∧ (∀ a, a ≥ inputStart → s'.mem a = env'.mem a) := by
+    (hrun : run Built.rattle_amm fuel (start Built.rattle_amm env) = some (.exit 0 env')) :
+    ∃ s', RattleAMM.entrypoint inputStart env = .ok () s' ∧ (∀ a, a ≥ inputStart → s'.mem a = env'.mem a) := by
   obtain ⟨hc, hm⟩ := amm_refines_cpi env env' fuel 0 hl ⟨hix, hH, hL, hK⟩ hrun
   unfold SolanaM.runEntry at hc hm
-  generalize hr : LeanAmm.entrypoint inputStart env = r at hc hm
+  generalize hr : RattleAMM.entrypoint inputStart env = r at hc hm
   cases r with
   | ok u s' =>
     cases u
@@ -244,14 +244,14 @@ open Spec Spec.Amm Kit LeanSVM.CPI in
 state (it picks the accounts with `∃`: see the module doc), so this says no more about funds than
 `bytecode_succeeds`; and its token specs are not met by the real SPL Token program in every case. -/
 theorem bytecode_ok {env env' : SvmState} {fuel : Nat}
-    (hl : Loaded Built.lean_amm env) (hix : AmmIx env)
+    (hl : Loaded Built.rattle_amm env) (hix : AmmIx env)
     (hH : CpiSeesContents env.cpiHandler) (hL : CpiLensBounded env.cpiHandler) (hK : CpiKeepsLens env.cpiHandler)
     (hT1 : TransferCheckedSpecFor MintHarmless env.cpiHandler tokenProgramKey)
     (hT2 : TransferCheckedSpecFor MintHarmless env.cpiHandler token2022Key)
     (hM : MintToSpec env.cpiHandler tokenProgramKey) (hB : BurnSpec env.cpiHandler tokenProgramKey)
     (hA0 : AllocateZeroSpec env.cpiHandler)
-    (hrun : run Built.lean_amm fuel (start Built.lean_amm env) = some (.exit 0 env')) :
-    ∃ s', LeanAmm.entrypoint inputStart env = .ok () s' ∧ (∀ a, a ≥ inputStart → s'.mem a = env'.mem a) ∧
+    (hrun : run Built.rattle_amm fuel (start Built.rattle_amm env) = some (.exit 0 env')) :
+    ∃ s', RattleAMM.entrypoint inputStart env = .ok () s' ∧ (∀ a, a ≥ inputStart → s'.mem a = env'.mem a) ∧
       EntrypointDone inputStart env s' := by
   obtain ⟨s', hr, hm⟩ := bytecode_succeeds hl hix hH hL hK hrun
   exact ⟨s', hr, hm, entrypoint_ok hT1 hT2 hM hB hA0 hr⟩

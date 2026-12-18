@@ -5,12 +5,12 @@ set_option linter.unusedSimpArgs false
 namespace Spec.Amm
 open LeanSVM
 
-local notation "is" => Built.lean_amm.insns
+local notation "is" => Built.rattle_amm.insns
 
 section
-open LeanSVM.Math LeanSVM.CPI LeanAmm
+open LeanSVM.Math LeanSVM.CPI RattleAMM
 
-/-- The swap's source from its first token transfer (`LeanAmm.swap`'s text from there). -/
+/-- The swap's source from its first token transfer (`RattleAMM.swap`'s text from there). -/
 def rest4 (a0 c1 c2 c3 c4 c5 c6 c7 c8 c9 po : UInt64) (dir : UInt8) (amountIn resOut out newIn : UInt64)
     (decIn decOut bump : UInt8) : SolanaM Unit := do
   let d := AccountView.dataPtr c1
@@ -152,7 +152,7 @@ theorem phase5 {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
   have hT1N : T1.stackSp.toNat = b1.toNat - 344 := by
     rw [hspA, UInt64.toNat_sub_of_le _ _ (UInt64.le_iff_toNat_le.mpr (by simp; omega))]; simp
   obtain ⟨S2, hS2eq, hS2c, hS2p, hS2a, a0', a1', a2', a3', l1, l2, l3, l4, l5, l6, l7, l8, m0, m1, m2, m3, m4⟩ :=
-    ttcs_facts po c6 c4 c8 c2 out decOut LeanAmm.tagAuth (c1 + 8) bump T1 (by omega) (by omega)
+    ttcs_facts po c6 c4 c8 c2 out decOut RattleAMM.tagAuth (c1 + 8) bump T1 (by omega) (by omega)
   rw [hS2eq]
   have hb2N : (T1.stackSp - 104).toNat + 104 = T1.stackSp.toNat := by
     rw [UInt64.toNat_sub_of_le _ _ (UInt64.le_iff_toNat_le.mpr (by simp; omega))]; simp; omega

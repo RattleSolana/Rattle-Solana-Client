@@ -3,8 +3,8 @@ import AmmProofs.Open
 /-!
 # The live AMM, every successful run: what is proven, and on what assumptions
 
-`entrypoint_ok` is about `LeanAmm.entrypoint`, the function `build/lean_amm.so` is compiled from (nothing in
-`LeanAmm/` is changed by these proofs). That build's sha256 is
+`entrypoint_ok` is about `RattleAMM.entrypoint`, the function `build/rattle_amm.so` is compiled from (nothing in
+`RattleAMM/` is changed by these proofs). That build's sha256 is
 `c4f6e7e839035d6678a063f2bd9044472736e1db6e0ce46c183dd3bae0cfb48a`, and `Spec.Amm.amm_refines_cpi` is about its
 instruction words. The proofs say something of a deployed program only when its bytes are this build's:
 `make onchain PROGRAM=<address>` rebuilds it and compares it with the program's bytes on chain. (On 2026-12-05 it
@@ -18,7 +18,7 @@ to satisfy its `…Done` property.
 `withdraw_ok`, `openPool_ok`, `openCurve_ok` it is built from) hold of every outcome: they pick the accounts with
 `∃` and then say `…Layout → …Done`, and accounts that break the layout make that true whatever `s'` is. So the
 bullets below say what they are meant to prove, not what is proven of a whole instruction. What each step function
-computes (`LeanAmm/Verify.lean`: a swap's new reserves never have a lower product, a deposit pays for its shares, a
+computes (`RattleAMM/Verify.lean`: a swap's new reserves never have a lower product, a deposit pays for its shares, a
 withdrawal is paid no more than its shares are worth) is proven; that each whole instruction moves exactly those
 amounts between the right accounts is tested, not proven. Restating these theorems over the accounts the input
 walk gives (`∀`, tied to the walk from `0x400000008`) is open work.
@@ -45,7 +45,7 @@ delegate and from an account to itself, and moves lamports for native accounts, 
 `TransferCheckedSpecFor` as stated):
 
 * `TransferCheckedSpecFor MintHarmless` (for SPL Token and for Token-2022): a token transfer that succeeds, of a
-  mint that is a plain 82-byte mint or a Token-2022 mint whose extensions are all in `LeanAmm.harmless`'s
+  mint that is a plain 82-byte mint or a Token-2022 mint whose extensions are all in `RattleAMM.harmless`'s
   whitelist (mint close authority, confidential transfers, interest-bearing and scaled amounts, metadata,
   groups and their pointers; `MintHarmless`, `tlvOk`), checked that the accounts are of the mint passed, that
   the source is owned by the authority, the decimals and the balance, and moved exactly the amount between the
@@ -90,7 +90,7 @@ Every theorem here rests on Lean's three standard axioms only (`propext`, `Class
 
 namespace AmmProofs
 
-open LeanSVM LeanSVM.CPI Kit LeanAmm
+open LeanSVM LeanSVM.CPI Kit RattleAMM
 
 /-- A successful run's instruction byte is one of the five instructions. -/
 theorem entrypoint_op {input : Ptr} {s s' : SvmState} {u : Unit} (h : entrypoint input s = .ok u s') :
@@ -153,7 +153,7 @@ def EntrypointDone (input : Ptr) (s s' : SvmState) : Prop :=
           CurveDone s s' a0 auth mintA mintB vaultA vaultB sysProg tokenProg progA progB creator creatorA progId
             ix.ptr)))
 
-/-- **Every successful run of the AMM's source (`LeanAmm.entrypoint`).** Under the handler specs (see the module doc), the run parsed its
+/-- **Every successful run of the AMM's source (`RattleAMM.entrypoint`).** Under the handler specs (see the module doc), the run parsed its
 input without changing anything, and its instruction is an opening, a deposit, a swap, a withdrawal or a curve
 opening (`EntrypointDone`). As stated, `EntrypointDone`'s `…Done` part holds of every outcome (the accounts are
 chosen by `∃`: see the module doc), so it does not yet say what the instruction did. -/

@@ -1,11 +1,11 @@
 import Output
-import LeanAmmV2.Proofs.CompiledReplay
+import RattleAMMV2.Proofs.CompiledReplay
 
-open LeanAmmV2.Compiled LeanAmmV2.Compiled.Flow LeanAmmV2.Compiled.Replay
-open LeanAmmV2.Compiled.Flow.Output LeanAmmV2.Compiled.Flow.Payout
+open RattleAMMV2.Compiled RattleAMMV2.Compiled.Flow RattleAMMV2.Compiled.Replay
+open RattleAMMV2.Compiled.Flow.Output RattleAMMV2.Compiled.Flow.Payout
 
 #eval show IO Unit from do
-  let p := Spec.ofElf (← IO.FS.readBinFile "build/lean_amm_v2.so")
+  let p := Spec.ofElf (← IO.FS.readBinFile "build/rattle_amm_v2.so")
   unless p.entry == 0 && swapOK p.insns && swapWritesOK p.insns &&
     payoutOK p.insns && supportedCode p.insns do throw (IO.userError "wrong payout code")
   if supportedCode (p.insns.set! 1230 (.syscall 0)) then

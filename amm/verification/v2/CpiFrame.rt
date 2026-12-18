@@ -8,7 +8,7 @@ changes to account lengths. It needs only pre-call descriptor separation.
 The stronger transfer results below use the pinned LeanSVM token model.
 No equivalence with a deployed token program or hook is assumed or proved.
 -/
-namespace LeanAmmV2.Compiled.Flow.CpiFrame
+namespace RattleAMMV2.Compiled.Flow.CpiFrame
 open Spec LeanSVM Settlement
 set_option maxRecDepth 8000
 set_option maxHeartbeats 1200000
@@ -458,4 +458,4 @@ theorem payout (layout : InputLaidOut s) (records : ParsedSwap s parsed)
   exact ⟨d,c,p,u 5 (by decide) (by decide) (by decide),u 7 (by decide) (by decide) (by decide)⟩
 
 #print axioms payout
-end LeanAmmV2.Compiled.Flow.CpiFrame
+end RattleAMMV2.Compiled.Flow.CpiFrame

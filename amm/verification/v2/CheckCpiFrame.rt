@@ -1,5 +1,5 @@
 import CpiFrame
-import LeanAmmV2.Proofs.CompiledReplay
+import RattleAMMV2.Proofs.CompiledReplay
 
 /-!
 Replay both transfer legs on the synthetic flat-fee, no-extra-account swaps.
@@ -7,8 +7,8 @@ These tests inspect the actual pre-syscall memory and the interpreter's next
 state. Checking signer seed bytes here does not establish PDA authorization.
 The withholding fixture deliberately modifies the default handler's credit.
 -/
-namespace LeanAmmV2.Compiled.Flow.CheckCpiFrame
-open LeanSVM Spec LeanAmmV2.Compiled.Replay CpiFrame Settlement
+namespace RattleAMMV2.Compiled.Flow.CheckCpiFrame
+open LeanSVM Spec RattleAMMV2.Compiled.Replay CpiFrame Settlement
 
 private def sameKey (s t : SvmState) (p q : UInt64) : Bool :=
   ([0,8,16,24] : List UInt64).all fun k => s.readU64 (p+k) == t.readU64 (q+k)
@@ -129,7 +129,7 @@ private def replay (code : Array Insn) (s : SvmState) (c : Fixture) :
     | _ => .error "swap failed"
 
 #eval show IO Unit from do
-  let p := Spec.ofElf (← IO.FS.readBinFile "build/lean_amm_v2.so")
+  let p := Spec.ofElf (← IO.FS.readBinFile "build/rattle_amm_v2.so")
   unless p.entry == 0 && swapOK p.insns do throw (IO.userError "wrong swap code")
   let mut total := 0
   let mut toB := false
@@ -153,4 +153,4 @@ private def replay (code : Array Insn) (s : SvmState) (c : Fixture) :
   unless toA && toB && total == 5 && withheld == 1 do throw (IO.userError "missing swap cases")
   IO.println s!"CPI checks passed for both legs of {total} swaps in both directions, including one withheld credit. Rejected {total*20} descriptor mutations."
 
-end LeanAmmV2.Compiled.Flow.CheckCpiFrame
+end RattleAMMV2.Compiled.Flow.CheckCpiFrame

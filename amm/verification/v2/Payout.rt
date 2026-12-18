@@ -1,12 +1,12 @@
-import LeanAmmV2.Proofs.CompiledIssue
-import LeanAmmV2.Proofs.CompiledIsolation
+import RattleAMMV2.Proofs.CompiledIssue
+import RattleAMMV2.Proofs.CompiledIsolation
 
 /-!
 A control-flow certificate for the output transfer in the v2 swap.
 All reasoning is on the ordinary sBPF interpreter, without a write monitor.
 No property of the supplied CPI handler is assumed.
 -/
-namespace LeanAmmV2.Compiled.Flow.Payout
+namespace RattleAMMV2.Compiled.Flow.Payout
 open Spec LeanSVM Issue
 set_option maxRecDepth 16000
 set_option maxHeartbeats 1800000
@@ -314,4 +314,4 @@ theorem checked_positive {p : Prog} {fuel : Nat} {env : SvmState} (hp : p.entry 
 #print axioms positive_minimum
 #print axioms checked_positive
 
-end LeanAmmV2.Compiled.Flow.Payout
+end RattleAMMV2.Compiled.Flow.Payout

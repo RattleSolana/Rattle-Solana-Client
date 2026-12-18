@@ -16,7 +16,7 @@ What is proven, by Lean's kernel, with no `sorry` and no axiom of our own:
 The swap proofs follow lean-svm's (`Examples/Amm.lean`, by Anatoly Yakovenko, Apache-2.0).
 -/
 
-namespace LeanAmm.Math
+namespace RattleAMM.Math
 
 /-- Fees are in hundredths of a percent. -/
 def feeDenom : Nat := 10000
@@ -136,4 +136,4 @@ theorem withdrawal_keeps_share_value (shares res supply : Nat) (h : shares ≤ s
   have : res * shares = shares * res := Nat.mul_comm _ _
   omega
 
-end LeanAmm.Math
+end RattleAMM.Math

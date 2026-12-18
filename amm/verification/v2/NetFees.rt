@@ -8,8 +8,8 @@ implementation. The accounting result uses explicit transfer conditions
 and the real swapStep function. It leaves the fee configuration and the
 behavior of other programs as external obligations.
 -/
-namespace LeanAmmV2.Compiled.Flow.NetFees
-open LeanSVM Spec Settlement Coverage Ordinary LeanAmm.Verify
+namespace RattleAMMV2.Compiled.Flow.NetFees
+open LeanSVM Spec Settlement Coverage Ordinary RattleAMM.Verify
 variable {s t : SvmState}
 
 private theorem amount_read {a : AccountView} {x : UInt64}
@@ -160,4 +160,4 @@ theorem backed {p : Prog} {fuel : Nat} (hp : p.entry = 0)
 #print axioms priced_credit
 #print axioms split_amount
 #print axioms backed
-end LeanAmmV2.Compiled.Flow.NetFees
+end RattleAMMV2.Compiled.Flow.NetFees

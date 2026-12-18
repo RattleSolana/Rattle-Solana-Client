@@ -3,7 +3,7 @@ import AmmProofs.Swap
 /-!
 # Deposits and withdrawals on the live AMM: fund safety
 
-Of `LeanAmm.deposit` and `LeanAmm.withdraw` themselves (nothing in `LeanAmm/` changes). Both begin with
+Of `RattleAMM.deposit` and `RattleAMM.withdraw` themselves (nothing in `RattleAMM/` changes). Both begin with
 `liquidityAccounts`, which walks fourteen accounts and checks them; `liquidityAccounts_ok` says what a success
 of it means. `deposit_ok` and `withdraw_ok` then say, given where the loader put the accounts (`LiqLayout`), and
 under the token programs' specs (`TransferCheckedSpecFor MintHarmless` for SPL Token and Token-2022, `MintToSpec`
@@ -18,7 +18,7 @@ walk) is open work (`AmmProofs/Summary.lean`).
 
 namespace AmmProofs
 
-open LeanSVM LeanSVM.CPI Kit LeanAmm
+open LeanSVM LeanSVM.CPI Kit RattleAMM
 
 /-- What a successful `liquidityAccounts` checked: it changed nothing; the user signed; the pool is this
 program's; the token program is SPL Token; the authority, mints, vaults and LP mint are the ones the pool
@@ -326,7 +326,7 @@ theorem withdraw_ok {a0 : AccountView} {progId ixPtr ixLen : UInt64} {s s' : Svm
 
 /-! ## Deposits -/
 
-/-- What both kinds of deposit do once their amounts are worked out (as `LeanAmm.deposit`'s code is, in each
+/-- What both kinds of deposit do once their amounts are worked out (as `RattleAMM.deposit`'s code is, in each
 branch): take `amtA` and `amtB` from the user into the vaults, mint `mintAmt` LP tokens to the user, signed for
 the pool's authority, and write the pool's three counts. -/
 def depositTail (l : Liquidity) (amtA amtB : UInt64) (decA decB : UInt8) (mintAmt : UInt64) (bump : UInt8)
@@ -639,7 +639,7 @@ theorem deposit_ok {a0 : AccountView} {progId ixPtr ixLen : UInt64} {s s' : SvmS
     exact ⟨by simpa using hz, shares, payA, payB, nA, nB, nS, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11,
       depositTail_ok hT1 hT2 hM hl hMA hMB htok hkA hkB hpa hpb F1h F1lo F1hi F1 h⟩
 
-/-- The AMM's entrypoint (`LeanAmm.entrypoint`): a successful run whose instruction is byte 1 parsed its input without
+/-- The AMM's entrypoint (`RattleAMM.entrypoint`): a successful run whose instruction is byte 1 parsed its input without
 changing anything, and then did what `deposit_ok` says. -/
 theorem entrypoint_deposit {input : Ptr} {s s' : SvmState} {u : Unit}
     (hT1 : TransferCheckedSpecFor MintHarmless s.cpiHandler tokenProgramKey)
@@ -668,7 +668,7 @@ theorem entrypoint_deposit {input : Ptr} {s s' : SvmState} {u : Unit}
   obtain ⟨_, s3, h6, h7⟩ := bind_ok h5; obtain ⟨-, hs⟩ := require_ok h6; rw [hs] at h7
   exact deposit_ok hT1 hT2 hM h7
 
-/-- The AMM's entrypoint (`LeanAmm.entrypoint`): a successful run whose instruction is byte 3 parsed its input without
+/-- The AMM's entrypoint (`RattleAMM.entrypoint`): a successful run whose instruction is byte 3 parsed its input without
 changing anything, and then did what `withdraw_ok` says. -/
 theorem entrypoint_withdraw {input : Ptr} {s s' : SvmState} {u : Unit}
     (hT1 : TransferCheckedSpecFor MintHarmless s.cpiHandler tokenProgramKey)

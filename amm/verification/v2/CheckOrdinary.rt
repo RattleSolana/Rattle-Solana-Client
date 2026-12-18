@@ -1,8 +1,8 @@
 import Ordinary
-import LeanAmmV2.Proofs.CompiledReplay
+import RattleAMMV2.Proofs.CompiledReplay
 
-open LeanAmmV2 LeanAmmV2.Compiled LeanAmmV2.Compiled.Flow LeanAmmV2.Compiled.Flow.Settlement
-open LeanAmmV2.Compiled.Replay LeanAmmV2.Compiled.Flow.Ordinary
+open RattleAMMV2 RattleAMMV2.Compiled RattleAMMV2.Compiled.Flow RattleAMMV2.Compiled.Flow.Settlement
+open RattleAMMV2.Compiled.Replay RattleAMMV2.Compiled.Flow.Ordinary
 
 -- Both sides have prior fee liabilities and a nonzero excess.
 private def surplus : Fixture :=
@@ -13,7 +13,7 @@ private def surplus : Fixture :=
       (account Replay.vaultB mintB authorityID 2000025) }
 
 #eval show IO Unit from do
-  let p := Spec.ofElf (← IO.FS.readBinFile "build/lean_amm_v2.so")
+  let p := Spec.ofElf (← IO.FS.readBinFile "build/rattle_amm_v2.so")
   unless p.entry == 0 && swapOK p.insns && swapWritesOK p.insns &&
       Coverage.swapCoverageOK p.insns && Output.supportedCode p.insns do
     throw (IO.userError "wrong swap code")
@@ -84,7 +84,7 @@ private def shortCredit (mem : Memory) (inv : LeanSVM.CpiInvocation) : UInt64 ×
   | _ => (rc,post)
 
 #eval show IO Unit from do
-  let p := Spec.ofElf (← IO.FS.readBinFile "build/lean_amm_v2.so")
+  let p := Spec.ofElf (← IO.FS.readBinFile "build/rattle_amm_v2.so")
   let a := serialize (reverseSwap 5000000 0 "short input")
   let s := { a.state with cpiHandler := cached shortCredit }
   let start := Spec.start p s

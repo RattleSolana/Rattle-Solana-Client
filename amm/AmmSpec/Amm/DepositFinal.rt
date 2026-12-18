@@ -4,7 +4,7 @@ import AmmSpec.Amm.SwapFinal
 /-!
 # The AMM build refines its source on every deposit
 
-`amm_deposit_refines_cpi`: build/lean_amm.so refines `LeanAmm.entrypoint` on every deposit input (`DepositIx`)
+`amm_deposit_refines_cpi`: build/rattle_amm.so refines `RattleAMM.entrypoint` on every deposit input (`DepositIx`)
 whose CPI handler sees only what a called program sees (`CpiSeesContents`) and keeps account lengths
 in token transfers (`CpiKeepsLens`).
 -/
@@ -14,7 +14,7 @@ set_option linter.unusedSimpArgs false
 namespace Spec.Amm
 open LeanSVM
 
-local notation "is" => Built.lean_amm.insns
+local notation "is" => Built.rattle_amm.insns
 
 /-- A deposit: the instruction's first byte is 1, and the instruction, the program id after it and the fourteen
 accounts lie in the input region, each account with at most 10 MiB of data (as for `SwapIx`). -/
@@ -23,14 +23,14 @@ def DepositIx (env : SvmState) : Prop :=
     InInput (ixAt env + 8) ∧ InInput (ixAt env + 8 + env.readU64 (ixAt env)) ∧ AcctsN' env 0x400000008 13
 
 theorem entry_deposit (env : SvmState) (hp : DepositIx env) :
-    (LeanAmm.entrypoint inputStart).runEntry env =
+    (RattleAMM.entrypoint inputStart).runEntry env =
       if (env.readU64 (ixAt env)) ≥ 1 then
         if env.readU64 0x400000000 = 14 then
-          (LeanAmm.deposit 0x400000008 (ixAt env + 8 + env.readU64 (ixAt env)) (ixAt env + 8)
+          (RattleAMM.deposit 0x400000008 (ixAt env + 8 + env.readU64 (ixAt env)) (ixAt env + 8)
             (env.readU64 (ixAt env))).runEntry env
         else (Err.notEnoughAccountKeys, env)
       else (Err.invalidInstructionData, env) := by
-  unfold LeanAmm.entrypoint
+  unfold RattleAMM.entrypoint
   have h2 : env.readU8 (ixAt env + 8) = 1 := hp.2.2.1
   unfold ixAt at h2 ⊢
   simp only [SolanaM.runEntry, ↓bind_apply, Input.parseIxOnly, Input.numAccounts, Input.firstAccount, rawLoadU64,
@@ -45,11 +45,11 @@ theorem entry_deposit (env : SvmState) (hp : DepositIx env) :
 
 
 theorem amm_deposit_refines (H : SvmState → Prop) (hS : DepositRefines H) :
-    RefinesOn (fun env => DepositIx env ∧ H env) Built.lean_amm LeanAmm.entrypoint := by
+    RefinesOn (fun env => DepositIx env ∧ H env) Built.rattle_amm RattleAMM.entrypoint := by
   apply refinesOn_of_halts
   intro env env' r0 hl ⟨hp, hH⟩ h
   have hsp := hl.2
-  simp only [start, Built.lean_amm_entry] at h
+  simp only [start, Built.rattle_amm_entry] at h
   iterate 5 (rw [halts_iff] at h; simp [step, set_apply, Src.get, alu64, load] at h)
   obtain ⟨reg, r8, r6, r7, r10, hrun⟩ := entry_loop _ _ _ env rfl h
   clear h; have h := hrun; clear hrun
@@ -105,7 +105,7 @@ theorem amm_deposit_refines (H : SvmState → Prop) (hS : DepositRefines H) :
 
 theorem amm_deposit_refines_cpi :
     RefinesOn (fun env => DepositIx env ∧ CpiSeesContents env.cpiHandler ∧ CpiKeepsLens env.cpiHandler)
-      Built.lean_amm LeanAmm.entrypoint :=
+      Built.rattle_amm RattleAMM.entrypoint :=
   amm_deposit_refines _ deposit_refines
 
 end Spec.Amm

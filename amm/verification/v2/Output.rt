@@ -6,7 +6,7 @@ import Spec.Lemmas
 The handler at payout is the same as the handler at entry, even for
 executions with earlier calls that changed writable account data.
 -/
-namespace LeanAmmV2.Compiled.Flow.Output
+namespace RattleAMMV2.Compiled.Flow.Output
 open Spec LeanSVM Settlement CpiFrame Payout
 set_option maxRecDepth 12000
 set_option maxHeartbeats 1400000
@@ -137,4 +137,4 @@ theorem checked_payout {p : Prog} {fuel : Nat}
 
 #print axioms checked_payout
 
-end LeanAmmV2.Compiled.Flow.Output
+end RattleAMMV2.Compiled.Flow.Output

@@ -555,9 +555,9 @@ theorem ammH_all :
 open Spec.Amm in
 /-- Under `ammH`, `bytecode_succeeds`'s only remaining premises are the layout (`Loaded`, `AmmIx`) and the run. -/
 theorem bytecode_succeeds_ammH {env env' : SvmState} {fuel : Nat} (hh : env.cpiHandler = ammH)
-    (hl : Loaded Built.lean_amm env) (hix : AmmIx env)
-    (hrun : run Built.lean_amm fuel (start Built.lean_amm env) = some (.exit 0 env')) :
-    ∃ s', LeanAmm.entrypoint inputStart env = .ok () s' ∧ (∀ a, a ≥ inputStart → s'.mem a = env'.mem a) := by
+    (hl : Loaded Built.rattle_amm env) (hix : AmmIx env)
+    (hrun : run Built.rattle_amm fuel (start Built.rattle_amm env) = some (.exit 0 env')) :
+    ∃ s', RattleAMM.entrypoint inputStart env = .ok () s' ∧ (∀ a, a ≥ inputStart → s'.mem a = env'.mem a) := by
   obtain ⟨h1, h2, h3, -⟩ := ammH_all
   rw [← hh] at h1 h2 h3
   exact AmmProofs.Deployed.bytecode_succeeds hl hix h1 h2 h3 hrun

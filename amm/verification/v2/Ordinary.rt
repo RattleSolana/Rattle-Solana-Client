@@ -1,5 +1,5 @@
 import Output
-import LeanAmmV2.Proofs.Reserves
+import RattleAMMV2.Proofs.Reserves
 
 /-!
 # Ordinary swap execution
@@ -8,7 +8,7 @@ All local premises of the token-flow theorem concern addresses and transfer
 descriptors before a step. No exit observation or monitored return is used.
 The token semantics here are the kit's default CPI handler.
 -/
-namespace LeanAmmV2.Compiled.Flow.Ordinary
+namespace RattleAMMV2.Compiled.Flow.Ordinary
 open Spec LeanSVM Settlement Coverage CpiFrame
 set_option maxHeartbeats 1500000
 set_option maxRecDepth 12000
@@ -524,4 +524,4 @@ theorem backed {fuel : Nat} {fee : UInt64} (hp : p.entry = 0)
 
 #print axioms margins
 #print axioms backed
-end LeanAmmV2.Compiled.Flow.Ordinary
+end RattleAMMV2.Compiled.Flow.Ordinary

@@ -5,12 +5,12 @@ set_option linter.unusedSimpArgs false
 namespace Spec.Amm
 open LeanSVM
 
-local notation "is" => Built.lean_amm.insns
+local notation "is" => Built.rattle_amm.insns
 
 section
-open LeanSVM.Math LeanSVM.CPI LeanAmm
+open LeanSVM.Math LeanSVM.CPI RattleAMM
 
-/-- `LeanAmm.withdraw`'s text after its accounts are found and checked (`liquidityAccounts`). -/
+/-- `RattleAMM.withdraw`'s text after its accounts are found and checked (`liquidityAccounts`). -/
 def wbody (l : Liquidity) (ixPtr : Ptr) : SolanaM Unit := do
   let shares ← loadU64 ixPtr 1
   let minA ← loadU64 ixPtr 9
@@ -35,7 +35,7 @@ def wbody (l : Liquidity) (ixPtr : Ptr) : SolanaM Unit := do
   storeU64 d offShares newSupply
 
 theorem withdraw_eq (a0 prog ix len : UInt64) :
-    LeanAmm.withdraw a0 prog ix len = (do
+    RattleAMM.withdraw a0 prog ix len = (do
       SolanaM.require (len >= 25) Err.invalidInstructionData
       let l ← liquidityAccounts a0 prog
       wbody l ix) := rfl
@@ -134,9 +134,9 @@ theorem wphase2c {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
   by_cases hr3 : recorded s c1 c2 176 = true
   case neg =>
     iterate 1 bstep [x3_0, hr3]
-    sstep [hr3, LeanAmm.offLpMint]
+    sstep [hr3, RattleAMM.offLpMint]
     exact fin_exit (pc := 1444) (by simp) h (by simp [fail_apply, andThen_err, set_apply, code, x3_0, hr3]) (by simp only [after, fail_apply, andThen_err]; agree_tac hag)
-  sstep [hr3, requireRecorded_src, LeanAmm.offLpMint]
+  sstep [hr3, requireRecorded_src, RattleAMM.offLpMint]
   iterate 4 bstep [hr3, x3_0, x3_6, x3_7, x3_8, x3_9, x3_10, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13]
   obtain ⟨v4, e4, rg4, hQ4, x4_0, x4_6, x4_7, x4_8, x4_9, x4_10, h⟩ :=
     call_step (by simp) requireRecorded_does (by simp) trivial h
@@ -147,9 +147,9 @@ theorem wphase2c {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
   by_cases hr4 : recorded s c1 c3 16 = true
   case neg =>
     iterate 1 bstep [x4_0, hr4]
-    sstep [hr4, LeanAmm.offLpMint]
+    sstep [hr4, RattleAMM.offLpMint]
     exact fin_exit (pc := 1444) (by simp) h (by simp [fail_apply, andThen_err, set_apply, code, x4_0, hr4]) (by simp only [after, fail_apply, andThen_err]; agree_tac hag)
-  sstep [hr4, requireRecorded_src, LeanAmm.offLpMint]
+  sstep [hr4, requireRecorded_src, RattleAMM.offLpMint]
   iterate 4 bstep [hr4, x4_0, x4_6, x4_7, x4_8, x4_9, x4_10, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13]
   obtain ⟨v5, e5, rg5, hQ5, x5_0, x5_6, x5_7, x5_8, x5_9, x5_10, h⟩ :=
     call_step (by simp) requireRecorded_does (by simp) trivial h
@@ -160,9 +160,9 @@ theorem wphase2c {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
   by_cases hr5 : recorded s c1 c4 48 = true
   case neg =>
     iterate 1 bstep [x5_0, hr5]
-    sstep [hr5, LeanAmm.offLpMint]
+    sstep [hr5, RattleAMM.offLpMint]
     exact fin_exit (pc := 1444) (by simp) h (by simp [fail_apply, andThen_err, set_apply, code, x5_0, hr5]) (by simp only [after, fail_apply, andThen_err]; agree_tac hag)
-  sstep [hr5, requireRecorded_src, LeanAmm.offLpMint]
+  sstep [hr5, requireRecorded_src, RattleAMM.offLpMint]
   iterate 4 bstep [hr5, x5_0, x5_6, x5_7, x5_8, x5_9, x5_10, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13]
   obtain ⟨v6, e6, rg6, hQ6, x6_0, x6_6, x6_7, x6_8, x6_9, x6_10, h⟩ :=
     call_step (by simp) requireRecorded_does (by simp) trivial h
@@ -173,9 +173,9 @@ theorem wphase2c {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
   by_cases hr6 : recorded s c1 c5 80 = true
   case neg =>
     iterate 1 bstep [x6_0, hr6]
-    sstep [hr6, LeanAmm.offLpMint]
+    sstep [hr6, RattleAMM.offLpMint]
     exact fin_exit (pc := 1444) (by simp) h (by simp [fail_apply, andThen_err, set_apply, code, x6_0, hr6]) (by simp only [after, fail_apply, andThen_err]; agree_tac hag)
-  sstep [hr6, requireRecorded_src, LeanAmm.offLpMint]
+  sstep [hr6, requireRecorded_src, RattleAMM.offLpMint]
   iterate 4 bstep [hr6, x6_0, x6_6, x6_7, x6_8, x6_9, x6_10, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13]
   obtain ⟨v7, e7, rg7, hQ7, x7_0, x7_6, x7_7, x7_8, x7_9, x7_10, h⟩ :=
     call_step (by simp) requireRecorded_does (by simp) trivial h
@@ -186,9 +186,9 @@ theorem wphase2c {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
   by_cases hr7 : recorded s c1 c6 112 = true
   case neg =>
     iterate 1 bstep [x7_0, hr7]
-    sstep [hr7, LeanAmm.offLpMint]
+    sstep [hr7, RattleAMM.offLpMint]
     exact fin_exit (pc := 1444) (by simp) h (by simp [fail_apply, andThen_err, set_apply, code, x7_0, hr7]) (by simp only [after, fail_apply, andThen_err]; agree_tac hag)
-  sstep [hr7, requireRecorded_src, LeanAmm.offLpMint]
+  sstep [hr7, requireRecorded_src, RattleAMM.offLpMint]
   iterate 4 bstep [hr7, x7_0, x7_6, x7_7, x7_8, x7_9, x7_10, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13]
   obtain ⟨v8, e8, rg8, hQ8, x8_0, x8_6, x8_7, x8_8, x8_9, x8_10, h⟩ :=
     call_step (by simp) requireRecorded_does (by simp) trivial h
@@ -199,9 +199,9 @@ theorem wphase2c {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
   by_cases hr8 : recorded s c1 c9 144 = true
   case neg =>
     iterate 3 bstep [x8_0, hr8]
-    sstep [hr8, LeanAmm.offLpMint]
+    sstep [hr8, RattleAMM.offLpMint]
     exact fin_exit (pc := 1444) (by simp) h (by simp [fail_apply, andThen_err, set_apply, code, x8_0, hr8]) (by simp only [after, fail_apply, andThen_err]; agree_tac hag)
-  sstep [hr8, requireRecorded_src, LeanAmm.offLpMint]
+  sstep [hr8, requireRecorded_src, RattleAMM.offLpMint]
   iterate 2 bstep [hr8, x8_0, x8_6, x8_7, x8_8, x8_9, x8_10, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13]
   have key := wphase3 hH hL hcpi hsp hag hc0 hc1 hc2 hc3 hc4 hc5 hc6 hc7 hc8 hc9 hc10 hc11 hpA hpB hix hl0 hl2 hl3
     hl4 hl5 hl6 hl7 hl8 hl9 hl10 hg0 hg1 hg2 hg3 hg4 hg5 hg6 hg7 hg8 hg9 (by simp [set_apply, x8_8])
@@ -219,7 +219,7 @@ theorem toU64_eq_twelve (x : UInt8) : x.toUInt64 = 12 ↔ x = 12 := by
   have := u8_toUInt64_eq x 12 (by decide); simpa using this
 
 section
-open LeanSVM.Math LeanSVM.CPI LeanAmm
+open LeanSVM.Math LeanSVM.CPI RattleAMM
 
 /-- The withdrawal's source after it has found its first token program `pA`, the cursor after it being `c12`. -/
 def wrest2b (a0 prog ix c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12 pA : UInt64) : SolanaM Unit := do
@@ -288,7 +288,7 @@ theorem wphase2b {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
   have E8' : ∀ c : UInt64, InInput c → E.readU8 c = s.readU8 c := fun c hc => readU8_agree hag hc.1
   have ENext : ∀ c : UInt64, InInput c → nextAcc E c = nextAcc s c := fun c hc => nextAcc_agree hag hc
   have ETok : ∀ c : UInt64, InInput c → tokenProg E c = tokenProg s c := fun c hc => tokenProg_agree hag hc
-  sstep [nextCursor_eq, hn13, LeanAmm.tokenProgramAt]
+  sstep [nextCursor_eq, hn13, RattleAMM.tokenProgramAt]
   iterate 1 bstep [r7, r8, r9, r10]
   obtain ⟨v1, e1, rg1, hQ1, x1_0, x1_6, x1_7, x1_8, x1_9, x1_10, h⟩ :=
     call_step (by simp) nextCursor_does (by simp) trivial h
@@ -423,7 +423,7 @@ theorem wphase2 {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
   have E8' : ∀ c : UInt64, InInput c → E.readU8 c = s.readU8 c := fun c hc => readU8_agree hag hc.1
   have ENext : ∀ c : UInt64, InInput c → nextAcc E c = nextAcc s c := fun c hc => nextAcc_agree hag hc
   have ETok : ∀ c : UInt64, InInput c → tokenProg E c = tokenProg s c := fun c hc => tokenProg_agree hag hc
-  sstep [nextCursor_eq, hn12, LeanAmm.tokenProgramAt]
+  sstep [nextCursor_eq, hn12, RattleAMM.tokenProgramAt]
   iterate 2 bstep [r9, r10, s11]
   obtain ⟨v1, e1, rg1, hQ1, x1_0, x1_6, x1_7, x1_8, x1_9, x1_10, h⟩ :=
     call_step (by simp) nextCursor_does (by simp) trivial h
@@ -468,7 +468,7 @@ theorem wphase2 {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
       (by simp (disch := decide) only [Kit.readU64_writeU64_same, rdlit64, s10])
       (by simp (disch := decide) only [Kit.readU64_writeU64_same, rdlit64])
       (by simp (disch := decide) only [Kit.readU64_writeU64_same, rdlit64, s13]) h
-    unfold wrest2b LeanAmm.tokenProgramAt at key
+    unfold wrest2b RattleAMM.tokenProgramAt at key
     sstep_at key
     exact key
   sstep [hff]
@@ -498,7 +498,7 @@ theorem wphase2 {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
       (by simp (disch := decide) only [Kit.readU64_writeU64_same, rdlit64, s10])
     (by simp (disch := decide) only [Kit.readU64_writeU64_same, rdlit64, x1_8])
     (by simp (disch := decide) only [Kit.readU64_writeU64_same, rdlit64, s13]) h
-  unfold wrest2b LeanAmm.tokenProgramAt at key
+  unfold wrest2b RattleAMM.tokenProgramAt at key
   sstep_at key
   exact key
 

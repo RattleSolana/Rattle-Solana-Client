@@ -4,8 +4,8 @@ import AmmSpec.Amm.Entry
 # The AMM build refuses what its source refuses
 
 `amm_refused_refines`: on every input whose instruction is empty, whose first byte is no instruction (5 to 255),
-or which passes another number of accounts than its instruction takes, build/lean_amm.so refines
-`LeanAmm.entrypoint`: both refuse with the same error and change nothing in the input region. No CPI is made, so
+or which passes another number of accounts than its instruction takes, build/rattle_amm.so refines
+`RattleAMM.entrypoint`: both refuse with the same error and change nothing in the input region. No CPI is made, so
 nothing is assumed of the handler.
 -/
 
@@ -14,7 +14,7 @@ set_option linter.unusedSimpArgs false
 namespace Spec.Amm
 open LeanSVM
 
-local notation "is" => Built.lean_amm.insns
+local notation "is" => Built.rattle_amm.insns
 
 /-- An input the AMM refuses before reading any account: the instruction (found by walking the accounts as
 lean-svm walks them) lies in the input region, and it is empty, or its first byte is 5 or more, or the number of
@@ -29,26 +29,26 @@ def RefusedIx (env : SvmState) : Prop :=
       (env.readU8 (ixAt env + 8) = 4 ∧ env.readU64 0x400000000 ≠ 12))
 
 theorem entry_eval (env : SvmState) :
-    (LeanAmm.entrypoint inputStart).runEntry env =
+    (RattleAMM.entrypoint inputStart).runEntry env =
       if env.readU64 (ixAt env) ≥ 1 then
         if env.readU8 (ixAt env + 8) = 0 then
-          (if env.readU64 0x400000000 = 11 then (LeanAmm.openPool 0x400000008 (ixAt env + 8 + env.readU64 (ixAt env))
+          (if env.readU64 0x400000000 = 11 then (RattleAMM.openPool 0x400000008 (ixAt env + 8 + env.readU64 (ixAt env))
             (ixAt env + 8) (env.readU64 (ixAt env))).runEntry env else (Err.notEnoughAccountKeys, env))
         else if env.readU8 (ixAt env + 8) = 1 then
-          (if env.readU64 0x400000000 = 14 then (LeanAmm.deposit 0x400000008 (ixAt env + 8 + env.readU64 (ixAt env))
+          (if env.readU64 0x400000000 = 14 then (RattleAMM.deposit 0x400000008 (ixAt env + 8 + env.readU64 (ixAt env))
             (ixAt env + 8) (env.readU64 (ixAt env))).runEntry env else (Err.notEnoughAccountKeys, env))
         else if env.readU8 (ixAt env + 8) = 2 then
-          (if env.readU64 0x400000000 = 11 then (LeanAmm.swap 0x400000008 (ixAt env + 8 + env.readU64 (ixAt env))
+          (if env.readU64 0x400000000 = 11 then (RattleAMM.swap 0x400000008 (ixAt env + 8 + env.readU64 (ixAt env))
             (ixAt env + 8) (env.readU64 (ixAt env))).runEntry env else (Err.notEnoughAccountKeys, env))
         else if env.readU8 (ixAt env + 8) = 3 then
-          (if env.readU64 0x400000000 = 14 then (LeanAmm.withdraw 0x400000008 (ixAt env + 8 + env.readU64 (ixAt env))
+          (if env.readU64 0x400000000 = 14 then (RattleAMM.withdraw 0x400000008 (ixAt env + 8 + env.readU64 (ixAt env))
             (ixAt env + 8) (env.readU64 (ixAt env))).runEntry env else (Err.notEnoughAccountKeys, env))
         else if env.readU8 (ixAt env + 8) = 4 then
-          (if env.readU64 0x400000000 = 12 then (LeanAmm.openCurve 0x400000008 (ixAt env + 8 + env.readU64 (ixAt env))
+          (if env.readU64 0x400000000 = 12 then (RattleAMM.openCurve 0x400000008 (ixAt env + 8 + env.readU64 (ixAt env))
             (ixAt env + 8) (env.readU64 (ixAt env))).runEntry env else (Err.notEnoughAccountKeys, env))
         else (Err.invalidInstructionData, env)
       else (Err.invalidInstructionData, env) := by
-  unfold LeanAmm.entrypoint
+  unfold RattleAMM.entrypoint
   unfold ixAt
   simp only [SolanaM.runEntry, ↓bind_apply, Input.parseIxOnly, Input.numAccounts, Input.firstAccount, rawLoadU64,
     andThen_ok, skipAccounts_eq', Pure.pure, SolanaM.pure, inputStart, UInt64.reduceAdd, loadU8, rawLoadU8, UInt64.add_zero]
@@ -82,10 +82,10 @@ theorem refused_byte (env : SvmState) {c : UInt64} (hlo : inputStart.toNat ≤ c
 /-- **The build refines its source on every refused input**: with an empty instruction, an unknown first byte (5 to
 255), or another number of accounts than the instruction takes, both return the same error and the build leaves
 the input region as it was. -/
-theorem amm_refused_refines : RefinesOn RefusedIx Built.lean_amm LeanAmm.entrypoint := by
+theorem amm_refused_refines : RefinesOn RefusedIx Built.rattle_amm RattleAMM.entrypoint := by
   apply refinesOn_of_halts
   intro env env' r0 hl hp h
-  simp only [start, Built.lean_amm_entry] at h
+  simp only [start, Built.rattle_amm_entry] at h
   iterate 5 (rw [halts_iff] at h; simp [step, set_apply, Src.get, alu64, load] at h)
   obtain ⟨reg, r8, r6, r7, r10, hrun⟩ := entry_loop _ _ _ env rfl h
   clear h; have h := hrun; clear hrun

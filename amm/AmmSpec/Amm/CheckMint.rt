@@ -3,7 +3,7 @@ import AmmSpec.Amm.SwapLemmas
 /-!
 # The AMM build's `checkMint`
 
-`LeanAmm.checkMint` is the build's function at 354 (the mint in r1, the token program in r2, where to put the
+`RattleAMM.checkMint` is the build's function at 354 (the mint in r1, the token program in r2, where to put the
 decimals in r3); its walk over a Token-2022 mint's extensions, `extensionsHarmless`, is the loop at 314. `extOK` is
 that walk as a function of the memory; `mintCode` is `checkMint`'s answer.
 -/
@@ -13,30 +13,30 @@ set_option linter.unusedSimpArgs false
 namespace Spec.Amm
 open LeanSVM
 
-local notation "is" => Built.lean_amm.insns
+local notation "is" => Built.rattle_amm.insns
 
 /-- `extensionsHarmless`, as a function of the memory, `n` rounds of fuel. -/
 def extOK (s : SvmState) (data off stop : UInt64) : Nat → Bool
   | 0 => false
   | n + 1 => if off + 4 > stop then true else
       if s.readU16 (data + off) = 0 then true else
-      if !(LeanAmm.harmless (s.readU16 (data + off))) then false else
+      if !(RattleAMM.harmless (s.readU16 (data + off))) then false else
       extOK s data (off + 4 + (s.readU16 (data + (off + 2))).toUInt64) stop n
 
 theorem ext_src (s : SvmState) (data stop : UInt64) :
     ∀ (n : Nat) (off fuel : UInt64), fuel.toNat = n →
-      LeanAmm.extensionsHarmless data off stop fuel s = .ok (extOK s data off stop n) s := by
+      RattleAMM.extensionsHarmless data off stop fuel s = .ok (extOK s data off stop n) s := by
   intro n
   induction n with
   | zero =>
     intro off fuel hf
     have : fuel = 0 := UInt64.toNat_inj.mp (by simpa using hf)
     subst this
-    rw [LeanAmm.extensionsHarmless]; simp [extOK, Pure.pure]; rfl
+    rw [RattleAMM.extensionsHarmless]; simp [extOK, Pure.pure]; rfl
   | succ k ih =>
     intro off fuel hf
     have hz : fuel ≠ 0 := by intro e; subst e; simp at hf
-    rw [LeanAmm.extensionsHarmless]
+    rw [RattleAMM.extensionsHarmless]
     simp only [hz, dite_false, extOK]
     simp only [↓bind_apply, loadU16, rawLoadU16, andThen_ok, Pure.pure]
     by_cases h1 : off + 4 > stop
@@ -45,12 +45,12 @@ theorem ext_src (s : SvmState) (data stop : UInt64) :
     by_cases h2 : s.readU16 (data + off) = 0
     · simp only [h2, ite_true, beq_self_eq_true, spure_apply]
     simp only [h2, beq_iff_eq, ite_false, ↓bind_apply, andThen_ok]
-    by_cases h3 : LeanAmm.harmless (s.readU16 (data + off)) = true
+    by_cases h3 : RattleAMM.harmless (s.readU16 (data + off)) = true
     · simp only [h3, Bool.not_true, Bool.false_eq_true, ite_false, ↓bind_apply, andThen_ok, rawLoadU16]
       exact ih _ _ (by
         have hlt := fuel.toNat_lt
         rw [UInt64.toNat_sub_of_le _ _ ((one_le_iff_ne_zero _).mpr hz)]; simp; omega)
-    · have : LeanAmm.harmless (s.readU16 (data + off)) = false := by simpa using h3
+    · have : RattleAMM.harmless (s.readU16 (data + off)) = false := by simpa using h3
       simp only [this, Bool.not_false, ite_true, spure_apply, beq_iff_eq, h2, ite_false]
 
 theorem u16_eq_lit (t : UInt16) (k : Nat) (hk : k < 65536) : t.toUInt64 = UInt64.ofNat k ↔ t = UInt16.ofNat k := by
@@ -99,13 +99,13 @@ theorem ext_loop (o : Out) (f : Frame) (fs : List Frame) : ∀ (n : Nat) (reg : 
          refine Returns.congr_v ?_ key
          clear ih key h
          simp only [set_apply]; simp
-         simp_all [← UInt64.not_lt, UInt64.add_comm (reg 2 + 2) (reg 1), LeanAmm.harmless, u16e0, u16e3, u16e4, u16e10, u16e25,
+         simp_all [← UInt64.not_lt, UInt64.add_comm (reg 2 + 2) (reg 1), RattleAMM.harmless, u16e0, u16e3, u16e4, u16e10, u16e25,
            u16g18, u16l23, u16lt18, u16gt23, ← UInt16.not_lt])
       | (clear ih
          refine Returns.congr_v ?_ h
          clear h
          simp only [set_apply]; simp
-         simp_all [← UInt64.not_lt, LeanAmm.harmless, u16e0, u16e3, u16e4, u16e10, u16e25, u16g18, u16l23, u16lt18, u16gt23, ← UInt16.not_lt])
+         simp_all [← UInt64.not_lt, RattleAMM.harmless, u16e0, u16e3, u16e4, u16e10, u16e25, u16g18, u16l23, u16lt18, u16gt23, ← UInt16.not_lt])
 
 /-- The extension walk (314..353), as a function. -/
 theorem ext_does :
@@ -126,9 +126,9 @@ def mintCode (s : SvmState) (mint tp : UInt64) : UInt64 :=
   else 0
 
 theorem checkMint_src (s : SvmState) (mint tp : UInt64) :
-    LeanAmm.checkMint mint tp s =
+    RattleAMM.checkMint mint tp s =
       if mintCode s mint tp = 0 then .ok (s.readU8 (mint + 132)) s else .err (mintCode s mint tp) s := by
-  unfold LeanAmm.checkMint mintCode
+  unfold RattleAMM.checkMint mintCode
   have g1 : (82 ≤ s.readU64 (mint + 80)) ↔ ¬ s.readU64 (mint + 80) < 82 := UInt64.not_lt.symm
   have g2 : (166 ≤ s.readU64 (mint + 80)) ↔ ¬ s.readU64 (mint + 80) < 166 := UInt64.not_lt.symm
   by_cases h0 : keyEq s (mint + 40) (tp + 8) = true <;>

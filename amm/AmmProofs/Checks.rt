@@ -1,17 +1,17 @@
 import Kit
-import LeanAmm.Verify
+import RattleAMM.Verify
 
 /-!
 # The AMM's checks, as Kit specifications
 
-What each of `LeanAmm.Program`'s account checks, run inside a swap, tells a proof when it succeeds: it changed
+What each of `RattleAMM.Program`'s account checks, run inside a swap, tells a proof when it succeeds: it changed
 nothing, and the fact it checked. Also the swap's arithmetic step: it keeps the call handler, and writes only
 the 16 bytes of stack lean-svm's multiply-and-divide may use.
 -/
 
 namespace AmmProofs
 
-open LeanSVM LeanSVM.CPI Kit LeanAmm
+open LeanSVM LeanSVM.CPI Kit RattleAMM
 
 /-- The SPL Token-2022 program's id, as four words. -/
 def token2022Key : UInt64 × UInt64 × UInt64 × UInt64 :=
@@ -168,7 +168,7 @@ theorem swapStep_frame {resIn resOut amountIn minOut : UInt64} {fee : UInt16} {r
   obtain ⟨-, rfl⟩ := pure_ok k7
   refine ⟨c2.trans c1, by omega, by omega, fun x hx => (m2 x (by omega)).trans (m1 x (by omega))⟩
 
-/-- `LeanAmm.Verify.swapStep_ok`, proven again with Kit's kernel-checked multiply-and-divide (lean-svm's
+/-- `RattleAMM.Verify.swapStep_ok`, proven again with Kit's kernel-checked multiply-and-divide (lean-svm's
 specification of it rests on `bv_decide`). -/
 theorem swapStep_ok (resIn resOut amountIn minOut : UInt64) (fee : UInt16) (s s' : SvmState)
     (out newIn newOut : UInt64) (hsp : 32 ≤ s.stackSp.toNat)
@@ -179,21 +179,21 @@ theorem swapStep_ok (resIn resOut amountIn minOut : UInt64) (fee : UInt16) (s s'
     newIn.toNat * newOut.toNat ≥ resIn.toNat * resOut.toNat ∧
     0 < newOut.toNat ∧ minOut.toNat ≤ out.toNat := by
   unfold swapStep at h
-  obtain ⟨_, s1, h1, k1⟩ := LeanAmm.Verify.bind_ok h
-  obtain ⟨hres, rfl⟩ := LeanAmm.Verify.require_ok h1
-  obtain ⟨_, s2, h2, k2⟩ := LeanAmm.Verify.bind_ok k1
-  obtain ⟨hfee, rfl⟩ := LeanAmm.Verify.require_ok h2
-  obtain ⟨inAfterFee, s3, h3, k3⟩ := LeanAmm.Verify.bind_ok k2
+  obtain ⟨_, s1, h1, k1⟩ := RattleAMM.Verify.bind_ok h
+  obtain ⟨hres, rfl⟩ := RattleAMM.Verify.require_ok h1
+  obtain ⟨_, s2, h2, k2⟩ := RattleAMM.Verify.bind_ok k1
+  obtain ⟨hfee, rfl⟩ := RattleAMM.Verify.require_ok h2
+  obtain ⟨inAfterFee, s3, h3, k3⟩ := RattleAMM.Verify.bind_ok k2
   obtain ⟨_, hq1, hsp3, -⟩ := Kit.mulDiv64_ok 32 hsp (by omega) h3
-  obtain ⟨total, s4, h4, k4⟩ := LeanAmm.Verify.bind_ok k3
-  obtain ⟨ht, rfl⟩ := LeanAmm.Verify.checkedAdd64_ok h4
-  obtain ⟨o, s5, h5, k5⟩ := LeanAmm.Verify.bind_ok k4
+  obtain ⟨total, s4, h4, k4⟩ := RattleAMM.Verify.bind_ok k3
+  obtain ⟨ht, rfl⟩ := RattleAMM.Verify.checkedAdd64_ok h4
+  obtain ⟨o, s5, h5, k5⟩ := RattleAMM.Verify.bind_ok k4
   obtain ⟨_, hq2, -, -⟩ := Kit.mulDiv64_ok 24 hsp3 (by omega) h5
-  obtain ⟨_, s6, h6, k6⟩ := LeanAmm.Verify.bind_ok k5
-  obtain ⟨hcheck, rfl⟩ := LeanAmm.Verify.require_ok h6
-  obtain ⟨ni, s7, h7, k7⟩ := LeanAmm.Verify.bind_ok k6
-  obtain ⟨hni, rfl⟩ := LeanAmm.Verify.checkedAdd64_ok h7
-  obtain ⟨hpure, rfl⟩ := LeanAmm.Verify.pure_ok k7
+  obtain ⟨_, s6, h6, k6⟩ := RattleAMM.Verify.bind_ok k5
+  obtain ⟨hcheck, rfl⟩ := RattleAMM.Verify.require_ok h6
+  obtain ⟨ni, s7, h7, k7⟩ := RattleAMM.Verify.bind_ok k6
+  obtain ⟨hni, rfl⟩ := RattleAMM.Verify.checkedAdd64_ok h7
+  obtain ⟨hpure, rfl⟩ := RattleAMM.Verify.pure_ok k7
   simp only [Prod.mk.injEq] at hpure
   obtain ⟨h_o, h_ni, h_no⟩ := hpure
   subst o; subst ni; subst newOut
@@ -211,16 +211,16 @@ theorem swapStep_ok (resIn resOut amountIn minOut : UInt64) (fee : UInt16) (s s'
     unfold Math.swapOut Math.feeDenom
     rw [hq2, ht, hq1, hfactor]
     simp
-  have hltN := LeanAmm.Verify.lt_toNat hlt
+  have hltN := RattleAMM.Verify.lt_toNat hlt
   have hnewOut : (resOut - out).toNat = resOut.toNat - out.toNat := UInt64.toNat_sub_of_le _ _ (UInt64.le_of_lt hlt)
-  refine ⟨hout, hni, hnewOut, ?_, by omega, LeanAmm.Verify.le_toNat hge⟩
+  refine ⟨hout, hni, hnewOut, ?_, by omega, RattleAMM.Verify.le_toNat hge⟩
   rw [hni, hnewOut, hout]
   exact Math.swap_keeps_k _ _ _ _
 
 
 /-! ## Deposits and withdrawals: their arithmetic, kernel-checked, and what it leaves of the state -/
 
-/-- `LeanAmm.Verify.depositStep_ok`, proven again with Kit's kernel-checked multiply-and-divide. -/
+/-- `RattleAMM.Verify.depositStep_ok`, proven again with Kit's kernel-checked multiply-and-divide. -/
 theorem depositStep_ok (maxA maxB resA resB supply minShares : UInt64) (s s' : SvmState)
     (shares payA payB newA newB newSupply : UInt64) (hsp : 32 ≤ s.stackSp.toNat)
     (h : depositStep maxA maxB resA resB supply minShares s = .ok (shares, payA, payB, newA, newB, newSupply) s') :
@@ -233,27 +233,27 @@ theorem depositStep_ok (maxA maxB resA resB supply minShares : UInt64) (s s' : S
     newA.toNat * supply.toNat ≥ resA.toNat * newSupply.toNat ∧
     newB.toNat * supply.toNat ≥ resB.toNat * newSupply.toNat := by
   unfold depositStep at h
-  obtain ⟨_, s1, h1, k1⟩ := LeanAmm.Verify.bind_ok h
-  obtain ⟨hsup, rfl⟩ := LeanAmm.Verify.require_ok h1
-  obtain ⟨sA, s2, h2, k2⟩ := LeanAmm.Verify.bind_ok k1
+  obtain ⟨_, s1, h1, k1⟩ := RattleAMM.Verify.bind_ok h
+  obtain ⟨hsup, rfl⟩ := RattleAMM.Verify.require_ok h1
+  obtain ⟨sA, s2, h2, k2⟩ := RattleAMM.Verify.bind_ok k1
   obtain ⟨_, hqA, hsp2, -⟩ := Kit.mulDiv64_ok 32 hsp (by omega) h2
-  obtain ⟨sB, s3, h3, k3⟩ := LeanAmm.Verify.bind_ok k2
+  obtain ⟨sB, s3, h3, k3⟩ := RattleAMM.Verify.bind_ok k2
   obtain ⟨_, hqB, hsp3, -⟩ := Kit.mulDiv64_ok 24 hsp2 (by omega) h3
-  obtain ⟨_, s4, h4, k4⟩ := LeanAmm.Verify.bind_ok k3
-  obtain ⟨hmin, rfl⟩ := LeanAmm.Verify.require_ok h4
-  obtain ⟨pA, s5, h5, k5⟩ := LeanAmm.Verify.bind_ok k4
+  obtain ⟨_, s4, h4, k4⟩ := RattleAMM.Verify.bind_ok k3
+  obtain ⟨hmin, rfl⟩ := RattleAMM.Verify.require_ok h4
+  obtain ⟨pA, s5, h5, k5⟩ := RattleAMM.Verify.bind_ok k4
   obtain ⟨hsP, hpA, hsp5⟩ := Kit.mulDiv64Ceil_ok 16 hsp3 (by omega) h5
-  obtain ⟨pB, s6, h6, k6⟩ := LeanAmm.Verify.bind_ok k5
+  obtain ⟨pB, s6, h6, k6⟩ := RattleAMM.Verify.bind_ok k5
   obtain ⟨_, hpB, _⟩ := Kit.mulDiv64Ceil_ok 8 hsp5 (by omega) h6
-  obtain ⟨_, s7, h7, k7⟩ := LeanAmm.Verify.bind_ok k6
-  obtain ⟨hmax, rfl⟩ := LeanAmm.Verify.require_ok h7
-  obtain ⟨nA, s8, h8, k8⟩ := LeanAmm.Verify.bind_ok k7
-  obtain ⟨hnA, rfl⟩ := LeanAmm.Verify.checkedAdd64_ok h8
-  obtain ⟨nB, s9, h9, k9⟩ := LeanAmm.Verify.bind_ok k8
-  obtain ⟨hnB, rfl⟩ := LeanAmm.Verify.checkedAdd64_ok h9
-  obtain ⟨nS, s10, h10, k10⟩ := LeanAmm.Verify.bind_ok k9
-  obtain ⟨hnS, rfl⟩ := LeanAmm.Verify.checkedAdd64_ok h10
-  obtain ⟨hpure, rfl⟩ := LeanAmm.Verify.pure_ok k10
+  obtain ⟨_, s7, h7, k7⟩ := RattleAMM.Verify.bind_ok k6
+  obtain ⟨hmax, rfl⟩ := RattleAMM.Verify.require_ok h7
+  obtain ⟨nA, s8, h8, k8⟩ := RattleAMM.Verify.bind_ok k7
+  obtain ⟨hnA, rfl⟩ := RattleAMM.Verify.checkedAdd64_ok h8
+  obtain ⟨nB, s9, h9, k9⟩ := RattleAMM.Verify.bind_ok k8
+  obtain ⟨hnB, rfl⟩ := RattleAMM.Verify.checkedAdd64_ok h9
+  obtain ⟨nS, s10, h10, k10⟩ := RattleAMM.Verify.bind_ok k9
+  obtain ⟨hnS, rfl⟩ := RattleAMM.Verify.checkedAdd64_ok h10
+  obtain ⟨hpure, rfl⟩ := RattleAMM.Verify.pure_ok k10
   simp only [Prod.mk.injEq] at hpure
   obtain ⟨e1, e2, e3, e4, e5, e6⟩ := hpure
   subst pA; subst pB; subst nA; subst nB; subst nS
@@ -263,18 +263,18 @@ theorem depositStep_ok (maxA maxB resA resB supply minShares : UInt64) (s s' : S
     unfold Math.sharesFor
     rw [← e1, ← hqA, ← hqB]
     by_cases hle : sA ≤ sB
-    · simp only [hle, ite_true]; exact (Nat.min_eq_left (LeanAmm.Verify.le_toNat hle)).symm
+    · simp only [hle, ite_true]; exact (Nat.min_eq_left (RattleAMM.Verify.le_toNat hle)).symm
     · simp only [hle, ite_false]
       have : sB.toNat < sA.toNat := by
         have := mt UInt64.le_iff_toNat_le.mpr hle
         omega
       exact (Nat.min_eq_right (Nat.le_of_lt this)).symm
   subst shares
-  refine ⟨hshares, hpA, hpB, LeanAmm.Verify.le_toNat hmax.1, LeanAmm.Verify.le_toNat hmax.2, LeanAmm.Verify.le_toNat hmin.2, hnA, hnB, hnS, ?_, ?_⟩
+  refine ⟨hshares, hpA, hpB, RattleAMM.Verify.le_toNat hmax.1, RattleAMM.Verify.le_toNat hmax.2, RattleAMM.Verify.le_toNat hmin.2, hnA, hnB, hnS, ?_, ?_⟩
   · rw [hnA, hnS, hpA]; exact Math.deposit_keeps_share_value _ _ _ hsP
   · rw [hnB, hnS, hpB]; exact Math.deposit_keeps_share_value _ _ _ hsP
 
-/-- `LeanAmm.Verify.withdrawStep_ok`, proven again with Kit's kernel-checked multiply-and-divide. -/
+/-- `RattleAMM.Verify.withdrawStep_ok`, proven again with Kit's kernel-checked multiply-and-divide. -/
 theorem withdrawStep_ok (shares resA resB supply minA minB : UInt64) (s s' : SvmState)
     (outA outB newA newB newSupply : UInt64) (hsp : 32 ≤ s.stackSp.toNat)
     (h : withdrawStep shares resA resB supply minA minB s = .ok (outA, outB, newA, newB, newSupply) s') :
@@ -288,27 +288,27 @@ theorem withdrawStep_ok (shares resA resB supply minA minB : UInt64) (s s' : Svm
     newA.toNat * supply.toNat ≥ resA.toNat * newSupply.toNat ∧
     newB.toNat * supply.toNat ≥ resB.toNat * newSupply.toNat := by
   unfold withdrawStep at h
-  obtain ⟨_, s1, h1, k1⟩ := LeanAmm.Verify.bind_ok h
-  obtain ⟨hreq, rfl⟩ := LeanAmm.Verify.require_ok h1
-  obtain ⟨oA, s2, h2, k2⟩ := LeanAmm.Verify.bind_ok k1
+  obtain ⟨_, s1, h1, k1⟩ := RattleAMM.Verify.bind_ok h
+  obtain ⟨hreq, rfl⟩ := RattleAMM.Verify.require_ok h1
+  obtain ⟨oA, s2, h2, k2⟩ := RattleAMM.Verify.bind_ok k1
   obtain ⟨hsP, hoA, hsp2, -⟩ := Kit.mulDiv64_ok 32 hsp (by omega) h2
-  obtain ⟨oB, s3, h3, k3⟩ := LeanAmm.Verify.bind_ok k2
+  obtain ⟨oB, s3, h3, k3⟩ := RattleAMM.Verify.bind_ok k2
   obtain ⟨_, hoB, -, -⟩ := Kit.mulDiv64_ok 24 hsp2 (by omega) h3
-  obtain ⟨_, s4, h4, k4⟩ := LeanAmm.Verify.bind_ok k3
-  obtain ⟨hmins, rfl⟩ := LeanAmm.Verify.require_ok h4
-  obtain ⟨hpure, rfl⟩ := LeanAmm.Verify.pure_ok k4
+  obtain ⟨_, s4, h4, k4⟩ := RattleAMM.Verify.bind_ok k3
+  obtain ⟨hmins, rfl⟩ := RattleAMM.Verify.require_ok h4
+  obtain ⟨hpure, rfl⟩ := RattleAMM.Verify.pure_ok k4
   simp only [Prod.mk.injEq] at hpure
   obtain ⟨e1, e2, e3, e4, e5⟩ := hpure
   subst oA; subst oB; subst newA; subst newB; subst newSupply
   simp only [Bool.and_eq_true, decide_eq_true_eq] at hreq hmins
   obtain ⟨⟨hsh, hlock⟩, hle⟩ := hreq
   have hlockN : (locked : UInt64).toNat = 1000 := rfl
-  have hlockLt := LeanAmm.Verify.lt_toNat hlock
+  have hlockLt := RattleAMM.Verify.lt_toNat hlock
   rw [hlockN] at hlockLt
   have hcap : (supply - locked).toNat = supply.toNat - 1000 := by
     rw [UInt64.toNat_sub_of_le _ _ (UInt64.le_of_lt hlock), hlockN]
-  have hleN : shares.toNat ≤ supply.toNat - 1000 := by have := LeanAmm.Verify.le_toNat hle; omega
-  have hshN := LeanAmm.Verify.lt_toNat hsh
+  have hleN : shares.toNat ≤ supply.toNat - 1000 := by have := RattleAMM.Verify.le_toNat hle; omega
+  have hshN := RattleAMM.Verify.lt_toNat hsh
   simp only [UInt64.toNat_zero] at hshN
   -- each payout is at most the shares' worth, and less than the reserve
   have hA := Math.payout_at_most_worth shares.toNat resA.toNat supply.toNat
@@ -327,7 +327,7 @@ theorem withdrawStep_ok (shares resA resB supply minA minB : UInt64) (s s' : Svm
   have keeps (out res : Nat) (hout : out * supply.toNat ≤ shares.toNat * res) (hres : 0 < res) : out < res := by
     have hlt : shares.toNat * res < supply.toNat * res := Nat.mul_lt_mul_of_pos_right (by omega) hres
     exact Nat.lt_of_mul_lt_mul_right (by rw [Nat.mul_comm res]; omega : out * supply.toNat < res * supply.toNat)
-  refine ⟨hpA, hpB, LeanAmm.Verify.le_toNat hmins.1, LeanAmm.Verify.le_toNat hmins.2, by rw [hpA]; exact hAr, by rw [hpB]; exact hBr,
+  refine ⟨hpA, hpB, RattleAMM.Verify.le_toNat hmins.1, RattleAMM.Verify.le_toNat hmins.2, by rw [hpA]; exact hAr, by rw [hpB]; exact hBr,
     hnA, hnB, hnS, by unfold Math.locked; omega, ?_, ?_, ?_, ?_⟩
   · intro hr; rw [hnA]; have := keeps outA.toNat resA.toNat (by rw [hpA]; exact hA) hr; omega
   · intro hr; rw [hnB]; have := keeps outB.toNat resB.toNat (by rw [hpB]; exact hB) hr; omega

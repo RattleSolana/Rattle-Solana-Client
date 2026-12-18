@@ -12,7 +12,7 @@ set_option linter.unusedSimpArgs false
 namespace Spec.Amm
 open LeanSVM
 
-local notation "is" => Built.lean_amm.insns
+local notation "is" => Built.rattle_amm.insns
 
 theorem u32e0 (x : UInt32) : x.toUInt64 = 0 ↔ x = 0 := by
   constructor
@@ -36,9 +36,9 @@ def vaultCode (s : SvmState) (v mint tp auth : UInt64) : UInt64 :=
   else 0
 
 theorem checkVault_src (s : SvmState) (v mint tp auth : UInt64) :
-    LeanAmm.checkVault v mint tp auth s =
+    RattleAMM.checkVault v mint tp auth s =
       if vaultCode s v mint tp auth = 0 then .ok () s else .err (vaultCode s v mint tp auth) s := by
-  unfold LeanAmm.checkVault vaultCode
+  unfold RattleAMM.checkVault vaultCode
   have g1 : (165 ≤ s.readU64 (v + 80)) ↔ ¬ s.readU64 (v + 80) < 165 := UInt64.not_lt.symm
   by_cases h0 : keyEq s (v + 40) (tp + 8) = true <;>
   by_cases h1 : s.readU64 (v + 80) < 165 <;>
@@ -84,9 +84,9 @@ def lpCode (s : SvmState) (lp tp auth : UInt64) : UInt64 :=
   else 0
 
 theorem checkLpMint_src (s : SvmState) (lp tp auth : UInt64) :
-    LeanAmm.checkLpMint lp tp auth s =
+    RattleAMM.checkLpMint lp tp auth s =
       if lpCode s lp tp auth = 0 then .ok () s else .err (lpCode s lp tp auth) s := by
-  unfold LeanAmm.checkLpMint lpCode
+  unfold RattleAMM.checkLpMint lpCode
   by_cases h0 : keyEq s (lp + 40) (tp + 8) = true <;>
   by_cases h1 : s.readU64 (lp + 80) = 82 <;>
   by_cases h2 : s.readU32 (lp + 88) = 1 <;>

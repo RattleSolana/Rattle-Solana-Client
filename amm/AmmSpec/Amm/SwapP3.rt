@@ -5,12 +5,12 @@ set_option linter.unusedSimpArgs false
 namespace Spec.Amm
 open LeanSVM
 
-local notation "is" => Built.lean_amm.insns
+local notation "is" => Built.rattle_amm.insns
 
 section
-open LeanSVM.Math LeanSVM.CPI LeanAmm
+open LeanSVM.Math LeanSVM.CPI RattleAMM
 
-/-- The swap's source after it has found its second token program `progOut` (`LeanAmm.swap`'s text from there). -/
+/-- The swap's source after it has found its second token program `progOut` (`RattleAMM.swap`'s text from there). -/
 def rest2 (a0 prog ix c1 c2 c3 c4 c5 c6 c7 c8 c9 progOut : UInt64) : SolanaM Unit := do
   SolanaM.require (← AccountView.isSigner a0) Err.missingRequiredSignature
   checkPool c1 prog
@@ -151,8 +151,8 @@ theorem phase3 {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
   have hd' : dir ≤ 1 := by simpa using hd1
   sstep [ha', hd', requireRecorded_src]
   iterate 2 bstep [x2_0, x2_6, x2_7, x2_8, x2_9, x2_10, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, hd1]
-  replace h := sel1 Built.lean_amm_1571 Built.lean_amm_1572 Built.lean_amm_1573 Built.lean_amm_1574 h
-  replace h := sel2 Built.lean_amm_1575 Built.lean_amm_1576 Built.lean_amm_1577 Built.lean_amm_1578 h
+  replace h := sel1 Built.rattle_amm_1571 Built.rattle_amm_1572 Built.rattle_amm_1573 Built.rattle_amm_1574 h
+  replace h := sel2 Built.rattle_amm_1575 Built.rattle_amm_1576 Built.rattle_amm_1577 Built.rattle_amm_1578 h
   iterate 2 bstep [x2_0, x2_6, x2_7, x2_8, x2_9, x2_10, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, jumpTaken, ite_one_zero_ne]
   obtain ⟨v3, e3, rg3, hQ3, x3_0, x3_6, x3_7, x3_8, x3_9, x3_10, h⟩ :=
     call_step (by simp) requireRecorded_does (by simp) trivial h
@@ -167,7 +167,7 @@ theorem phase3 {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
     exact fin_exit (pc := 1790) (by simp) h (by simp [fail_apply, andThen_err, set_apply, code, x3_0, hr3]) (by simp only [after, fail_apply, andThen_err]; agree_tac hag)
   sstep [hr3, requireRecorded_src]
   iterate 2 bstep [x3_0, x3_6, x3_7, x3_8, x3_9, x3_10, hr3]
-  replace h := sel2 Built.lean_amm_1584 Built.lean_amm_1585 Built.lean_amm_1586 Built.lean_amm_1587 h
+  replace h := sel2 Built.rattle_amm_1584 Built.rattle_amm_1585 Built.rattle_amm_1586 Built.rattle_amm_1587 h
   iterate 2 bstep [x3_0, x3_6, x3_7, x3_8, x3_9, x3_10, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, jumpTaken, ite_one_zero_ne]
   obtain ⟨v4, e4, rg4, hQ4, x4_0, x4_6, x4_7, x4_8, x4_9, x4_10, h⟩ :=
     call_step (by simp) requireRecorded_does (by simp) trivial h
@@ -182,7 +182,7 @@ theorem phase3 {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
     exact fin_exit (pc := 1790) (by simp) h (by simp [fail_apply, andThen_err, set_apply, code, x4_0, hr4]) (by simp only [after, fail_apply, andThen_err]; agree_tac hag)
   sstep [hr4, requireRecorded_src]
   iterate 2 bstep [x4_0, x4_6, x4_7, x4_8, x4_9, x4_10, hr4]
-  replace h := sel2 Built.lean_amm_1593 Built.lean_amm_1594 Built.lean_amm_1595 Built.lean_amm_1596 h
+  replace h := sel2 Built.rattle_amm_1593 Built.rattle_amm_1594 Built.rattle_amm_1595 Built.rattle_amm_1596 h
   iterate 2 bstep [x4_0, x4_6, x4_7, x4_8, x4_9, x4_10, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, jumpTaken, ite_one_zero_ne]
   obtain ⟨v5, e5, rg5, hQ5, x5_0, x5_6, x5_7, x5_8, x5_9, x5_10, h⟩ :=
     call_step (by simp) requireRecorded_does (by simp) trivial h
@@ -197,7 +197,7 @@ theorem phase3 {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
     exact fin_exit (pc := 1790) (by simp) h (by simp [fail_apply, andThen_err, set_apply, code, x5_0, hr5]) (by simp only [after, fail_apply, andThen_err]; agree_tac hag)
   sstep [hr5, requireRecorded_src]
   iterate 2 bstep [x5_0, x5_6, x5_7, x5_8, x5_9, x5_10, hr5]
-  replace h := sel2 Built.lean_amm_1602 Built.lean_amm_1603 Built.lean_amm_1604 Built.lean_amm_1605 h
+  replace h := sel2 Built.rattle_amm_1602 Built.rattle_amm_1603 Built.rattle_amm_1604 Built.rattle_amm_1605 h
   iterate 2 bstep [x5_0, x5_6, x5_7, x5_8, x5_9, x5_10, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, jumpTaken, ite_one_zero_ne]
   obtain ⟨v6, e6, rg6, hQ6, x6_0, x6_6, x6_7, x6_8, x6_9, x6_10, h⟩ :=
     call_step (by simp) requireRecorded_does (by simp) trivial h
@@ -212,18 +212,18 @@ theorem phase3 {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
     exact fin_exit (pc := 1790) (by simp) h (by simp [fail_apply, andThen_err, set_apply, code, x6_0, hr6]) (by simp only [after, fail_apply, andThen_err]; agree_tac hag)
   sstep [hr6, requireRecorded_src]
   iterate 2 bstep [x6_0, x6_6, x6_7, x6_8, x6_9, x6_10, hr6]
-  replace h := sel2 Built.lean_amm_1611 Built.lean_amm_1612 Built.lean_amm_1613 Built.lean_amm_1614 h
+  replace h := sel2 Built.rattle_amm_1611 Built.rattle_amm_1612 Built.rattle_amm_1613 Built.rattle_amm_1614 h
   iterate 5 bstep [x6_0, x6_6, x6_7, x6_8, x6_9, x6_10, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, comm, E64x, E8x, E16x]
-  replace h := sel2 Built.lean_amm_1620 Built.lean_amm_1621 Built.lean_amm_1622 Built.lean_amm_1623 h
+  replace h := sel2 Built.rattle_amm_1620 Built.rattle_amm_1621 Built.rattle_amm_1622 Built.rattle_amm_1623 h
   iterate 5 bstep [x6_0, x6_6, x6_7, x6_8, x6_9, x6_10, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, comm, E64x, E8x, E16x]
-  replace h := sel2 Built.lean_amm_1629 Built.lean_amm_1630 Built.lean_amm_1631 Built.lean_amm_1632 h
+  replace h := sel2 Built.rattle_amm_1629 Built.rattle_amm_1630 Built.rattle_amm_1631 Built.rattle_amm_1632 h
   iterate 3 bstep [x6_0, x6_6, x6_7, x6_8, x6_9, x6_10, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, comm, E64x, E8x, E16x]
-  replace h := sel2 Built.lean_amm_1636 Built.lean_amm_1637 Built.lean_amm_1638 Built.lean_amm_1639 h
+  replace h := sel2 Built.rattle_amm_1636 Built.rattle_amm_1637 Built.rattle_amm_1638 Built.rattle_amm_1639 h
   iterate 3 bstep [x6_0, x6_6, x6_7, x6_8, x6_9, x6_10, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, comm, E64x, E8x, E16x]
   iterate 3 bstep [x6_0, x6_6, x6_7, x6_8, x6_9, x6_10, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, comm, E64x, E8x, E16x]
-  replace h := sel2 Built.lean_amm_1646 Built.lean_amm_1647 Built.lean_amm_1648 Built.lean_amm_1649 h
+  replace h := sel2 Built.rattle_amm_1646 Built.rattle_amm_1647 Built.rattle_amm_1648 Built.rattle_amm_1649 h
   iterate 2 bstep [x6_0, x6_6, x6_7, x6_8, x6_9, x6_10, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, comm, E64x, E8x, E16x]
-  replace h := sel2 Built.lean_amm_1652 Built.lean_amm_1653 Built.lean_amm_1654 Built.lean_amm_1655 h
+  replace h := sel2 Built.rattle_amm_1652 Built.rattle_amm_1653 Built.rattle_amm_1654 Built.rattle_amm_1655 h
   iterate 2 bstep [x6_0, x6_6, x6_7, x6_8, x6_9, x6_10, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, comm, E64x, E8x, E16x]
   generalize hresIn : s.readU64 (c1 + 88 + if dir = 0 then 208 else 216) = resIn at *
   generalize hresOut : s.readU64 (c1 + 88 + if dir = 0 then 216 else 208) = resOut at *

@@ -3,7 +3,7 @@ import AmmSpec.Amm.DepositP2b
 /-!
 # The AMM build's deposit
 
-`deposit_refines`: the function at 1962 does what `LeanAmm.deposit` does, under `DepositRefines`' layout
+`deposit_refines`: the function at 1962 does what `RattleAMM.deposit` does, under `DepositRefines`' layout
 hypotheses, for every CPI handler that sees only what a called program sees and keeps account lengths.
 -/
 
@@ -12,7 +12,7 @@ set_option linter.unusedSimpArgs false
 namespace Spec.Amm
 open LeanSVM
 
-local notation "is" => Built.lean_amm.insns
+local notation "is" => Built.rattle_amm.insns
 
 /-- The first `n + 1` accounts from `a0`, walked as lean-svm walks them, lie in the input region, each with at most
 10 MiB of data (Solana's limit). The bound is asked at a duplicate entry too, where the word
@@ -21,7 +21,7 @@ read is the next entry's: inputs with a duplicate before an account holding over
 def AcctsN' (s : SvmState) (a0 : UInt64) (n : Nat) : Prop :=
   ∀ k ≤ n, InInput (skipV s a0 k) ∧ (s.readU64 (skipV s a0 k + 80)).toNat ≤ 10485760
 
-/-- The deposit function at 1962 does what `LeanAmm.deposit` does, for memories satisfying `H`, as `SwapRefines`
+/-- The deposit function at 1962 does what `RattleAMM.deposit` does, for memories satisfying `H`, as `SwapRefines`
 says of the swap: its program id and instruction (r2, r3) and its fourteen accounts (from r1) lie in the input region,
 and its frame is the one the entrypoint gives it. -/
 def DepositRefines (H : SvmState → Prop) : Prop :=
@@ -29,8 +29,8 @@ def DepositRefines (H : SvmState → Prop) : Prop :=
     { s with mem := e.mem } = e → AgreeFrom inputStart e s → s.stackSp = 0x200001000 →
     InInput (reg 2) → InInput (reg 3) → AcctsN' s (reg 1) 13 → reg 10 = 0x200002000 →
     Halts is ⟨reg, 1962, [f], e⟩ o →
-    ∃ e', Returns is f [] ((LeanAmm.deposit (reg 1) (reg 2) (reg 3) (reg 4)).runEntry s).1 e' o ∧
-      AgreeFrom inputStart e' ((LeanAmm.deposit (reg 1) (reg 2) (reg 3) (reg 4)).runEntry s).2
+    ∃ e', Returns is f [] ((RattleAMM.deposit (reg 1) (reg 2) (reg 3) (reg 4)).runEntry s).1 e' o ∧
+      AgreeFrom inputStart e' ((RattleAMM.deposit (reg 1) (reg 2) (reg 3) (reg 4)).runEntry s).2
 
 set_option maxHeartbeats 4000000 in
 theorem deposit_refines : DepositRefines (fun s => CpiSeesContents s.cpiHandler ∧ CpiKeepsLens s.cpiHandler) := by
@@ -79,7 +79,7 @@ theorem deposit_refines : DepositRefines (fun s => CpiSeesContents s.cpiHandler 
     sstep [this]
     exact fin_exit (pc := 2464) (by simp) h (by simp [set_apply, code]) (by simp only [after]; agree_tac hag)
   have : reg 4 ≥ 25 := by simpa using hlen
-  sstep [this, LeanAmm.liquidityAccounts, AccountView.requireNonDup]
+  sstep [this, RattleAMM.liquidityAccounts, AccountView.requireNonDup]
   bstep [hr10, hlen]
   bstep [hr10, E8']
   by_cases hnd : s.readU8 (reg 1) = 255

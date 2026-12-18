@@ -3,12 +3,12 @@ import AmmProofs.Checks
 /-!
 # What `checkMint` guarantees of a Token-2022 mint's extensions
 
-`LeanAmm.extensionsHarmless` walks a mint's TLV extension area (entries of a 2-byte type, a 2-byte length and
+`RattleAMM.extensionsHarmless` walks a mint's TLV extension area (entries of a 2-byte type, a 2-byte length and
 that many bytes, from data offset 166). `tlvOk` is the same walk as a function of memory, and
 `extensionsHarmless_eq` says the program's walk computes exactly it, changing nothing.
 
 `tlvOk m data 166 len 64 = true` means: walking the entries from offset 166, each entry met before the first one
-of type 0 (`Uninitialized`) or the end of the data, at most 64 of them, has a type `LeanAmm.harmless` accepts
+of type 0 (`Uninitialized`) or the end of the data, at most 64 of them, has a type `RattleAMM.harmless` accepts
 (mint close authority, confidential transfers, interest-bearing and scaled amounts, metadata, groups and their
 pointers). `MintHarmless` is that, or a plain 82-byte mint; `checkMint_harmless` says every mint `checkMint`
 accepts satisfies it. `MintHarmless_congr` says it depends only on the mint's data.
@@ -16,7 +16,7 @@ accepts satisfies it. `MintHarmless_congr` says it depends only on the mint's da
 
 namespace AmmProofs
 
-open LeanSVM LeanSVM.CPI Kit LeanAmm
+open LeanSVM LeanSVM.CPI Kit RattleAMM
 
 /-- The walk of `extensionsHarmless`, as a function of memory. -/
 def tlvOk (m : Mem) (data off stop fuel : UInt64) : Bool :=

@@ -1,15 +1,15 @@
 import Spec.Callee
 import Spec.RefinesOn
 import AmmSpec.Amm.Source
-import AmmSpec.Built.lean_amm_insns
+import AmmSpec.Built.rattle_amm_insns
 
 /-!
 # The AMM build's entrypoint, for a swap
 
-build/lean_amm.so starts by walking the accounts (a loop calling lean-svm's `nextCursor`, at 71), checks the
+build/rattle_amm.so starts by walking the accounts (a loop calling lean-svm's `nextCursor`, at 71), checks the
 instruction's length, dispatches on its first byte, checks the number of accounts and calls the instruction's
 function (a swap: at 1451), whose code it then returns. `amm_swap_refines`: given that the function at 1451 does
-what `LeanAmm.swap` does (`SwapRefines H`), the build refines `LeanAmm.entrypoint` on every swap whose memory
+what `RattleAMM.swap` does (`SwapRefines H`), the build refines `RattleAMM.entrypoint` on every swap whose memory
 satisfies `H`.
 -/
 
@@ -18,7 +18,7 @@ set_option linter.unusedSimpArgs false
 namespace Spec.Amm
 open LeanSVM
 
-local notation "is" => Built.lean_amm.insns
+local notation "is" => Built.rattle_amm.insns
 
 /-- lean-svm's `nextCursor` (71..82): the next account, as `nextAcc` walks. -/
 theorem nextCursor_does :
@@ -70,7 +70,7 @@ theorem entry_loop (o : Out) : ∀ (k : Nat) (reg : Nat → UInt64) (env : SvmSt
     · rw [r7]; simp [set_apply, e7]
     · rw [r10]; simp [set_apply, e10]
 
-/-- The swap function at 1451 does what `LeanAmm.swap` does, for memories satisfying `H`: called with its four
+/-- The swap function at 1451 does what `RattleAMM.swap` does, for memories satisfying `H`: called with its four
 arguments in r1..r4 on a memory `e` that agrees from the input region up with the source's `s` (and is `s`
 otherwise, but for bytes), it returns the source's exit code, and leaves a memory agreeing with the source's from
 the input region up. Its program id and instruction (r2, r3) and its eleven accounts (from r1) lie in the input
@@ -87,15 +87,15 @@ def SwapRefines (H : SvmState → Prop) : Prop :=
     { s with mem := e.mem } = e → AgreeFrom inputStart e s → s.stackSp = 0x200001000 →
     InInput (reg 2) → InInput (reg 3) → SwapAccts s (reg 1) → reg 10 = 0x200002000 →
     Halts is ⟨reg, 1451, [f], e⟩ o →
-    ∃ e', Returns is f [] ((LeanAmm.swap (reg 1) (reg 2) (reg 3) (reg 4)).runEntry s).1 e' o ∧
-      AgreeFrom inputStart e' ((LeanAmm.swap (reg 1) (reg 2) (reg 3) (reg 4)).runEntry s).2
+    ∃ e', Returns is f [] ((RattleAMM.swap (reg 1) (reg 2) (reg 3) (reg 4)).runEntry s).1 e' o ∧
+      AgreeFrom inputStart e' ((RattleAMM.swap (reg 1) (reg 2) (reg 3) (reg 4)).runEntry s).2
 
 theorem amm_swap_refines (H : SvmState → Prop) (hS : SwapRefines H) :
-    RefinesOn (fun env => SwapIx env ∧ H env) Built.lean_amm LeanAmm.entrypoint := by
+    RefinesOn (fun env => SwapIx env ∧ H env) Built.rattle_amm RattleAMM.entrypoint := by
   apply refinesOn_of_halts
   intro env env' r0 hl ⟨hp, hH⟩ h
   have hsp := hl.2
-  simp only [start, Built.lean_amm_entry] at h
+  simp only [start, Built.rattle_amm_entry] at h
   iterate 5 (rw [halts_iff] at h; simp [step, set_apply, Src.get, alu64, load] at h)
   obtain ⟨reg, r8, r6, r7, r10, hrun⟩ := entry_loop _ _ _ env rfl h
   clear h; have h := hrun; clear hrun

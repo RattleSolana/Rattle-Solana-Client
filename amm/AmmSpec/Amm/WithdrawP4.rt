@@ -5,12 +5,12 @@ set_option linter.unusedSimpArgs false
 namespace Spec.Amm
 open LeanSVM
 
-local notation "is" => Built.lean_amm.insns
+local notation "is" => Built.rattle_amm.insns
 
 section
-open LeanSVM.Math LeanSVM.CPI LeanAmm
+open LeanSVM.Math LeanSVM.CPI RattleAMM
 
-/-- The withdrawal's source from its burn (`LeanAmm.withdraw`'s text from there). -/
+/-- The withdrawal's source from its burn (`RattleAMM.withdraw`'s text from there). -/
 def wrest4 (a0 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 pA pB : UInt64) (shares outA outB newA newB newSupply : UInt64)
     (bump decA decB : UInt8) : SolanaM Unit := do
   let d := AccountView.dataPtr c1
@@ -109,7 +109,7 @@ theorem wphase4 {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
   have hT1N : T1.stackSp.toNat = s.stackSp.toNat - 272 := by
     rw [hspA, UInt64.toNat_sub_of_le _ _ (UInt64.le_iff_toNat_le.mpr (by simp; omega))]; simp
   obtain ⟨S2, hS2eq, hS2c, hS2p, hS2a, a0', a1', a2', a3', l1, l2, l3, l4, l5, l6, l7, l8, m0, m1, m2, m3, m4⟩ :=
-    ttcs_facts pA c5 c3 c7 c2 outA decA LeanAmm.tagAuth (c1 + 8) bump T1 (by omega) (by omega)
+    ttcs_facts pA c5 c3 c7 c2 outA decA RattleAMM.tagAuth (c1 + 8) bump T1 (by omega) (by omega)
   rw [hS2eq]
   have hb2N : (T1.stackSp - 104).toNat + 104 = T1.stackSp.toNat := by
     rw [UInt64.toNat_sub_of_le _ _ (UInt64.le_iff_toNat_le.mpr (by simp; omega))]; simp; omega
@@ -262,7 +262,7 @@ theorem wphase4 {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
   have hT2N : T2.stackSp.toNat = b2.toNat - 344 := by
     rw [hspB, hS2p, UInt64.toNat_sub_of_le _ _ (UInt64.le_iff_toNat_le.mpr (by simp; omega))]; simp
   obtain ⟨S3, hS3eq, hS3c, hS3p, hS3a, a0'', a1'', a2'', a3'', p1, p2, p3, p4, p5, p6, p7, p8, o0, o1, o2, o3, o4⟩ :=
-    ttcs_facts pB c6 c4 c8 c2 outB decB LeanAmm.tagAuth (c1 + 8) bump T2 (by omega) (by omega)
+    ttcs_facts pB c6 c4 c8 c2 outB decB RattleAMM.tagAuth (c1 + 8) bump T2 (by omega) (by omega)
   rw [hS3eq]
   have hb3N : (T2.stackSp - 104).toNat + 104 = T2.stackSp.toNat := by
     rw [UInt64.toNat_sub_of_le _ _ (UInt64.le_iff_toNat_le.mpr (by simp; omega))]; simp; omega
@@ -360,7 +360,7 @@ theorem wphase4 {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
   have v13 := v _ _ (by decide) (by decide) u13; have v14 := v _ _ (by decide) (by decide) u14
   have v15 := v _ _ (by decide) (by decide) u15
   clear v
-  sstep [storeU64, rawStoreU64, UInt64.add_assoc, UInt64.reduceAdd, LeanAmm.offShares]
+  sstep [storeU64, rawStoreU64, UInt64.add_assoc, UInt64.reduceAdd, RattleAMM.offShares]
   iterate 9 bstep [w0, w6, w7, w8, w9, w10, hk3, v13, v14, v15, rd_w64_in1]
   exact fin_exit (pc := 1436) (by simp) h (by simp [set_apply, code]) (by simp only [after]; exact ((hagT3.write64 _ _).write64 _ _).write64 _ _)
 

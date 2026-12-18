@@ -13,7 +13,7 @@ set_option linter.unusedSimpArgs false
 namespace Spec.Amm
 open LeanSVM
 
-local notation "is" => Built.lean_amm.insns
+local notation "is" => Built.rattle_amm.insns
 
 /-- The function at 1054 does what the source's `tokenBurn` does: called with the token program, the account, the
 mint and the authority in r1..r4 (each in the input region; the three accounts with at most 10 MiB of data) and the

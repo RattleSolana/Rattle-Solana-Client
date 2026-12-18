@@ -1,12 +1,12 @@
 import Spec.Lemmas
 import Spec.Calls
-import LeanAmm.Program
+import RattleAMM.Program
 
 /-!
 # The AMM's source, up to the instruction's own function
 
-`entry_swap`: with instruction byte 2, `LeanAmm.entrypoint` is its checks of the instruction's length and of
-the number of accounts, then `LeanAmm.swap`, on the memory it was given.
+`entry_swap`: with instruction byte 2, `RattleAMM.entrypoint` is its checks of the instruction's length and of
+the number of accounts, then `RattleAMM.swap`, on the memory it was given.
 -/
 
 set_option linter.unusedSimpArgs false
@@ -35,14 +35,14 @@ def SwapIx (env : SvmState) : Prop :=
     InInput (ixAt env + 8) ∧ InInput (ixAt env + 8 + env.readU64 (ixAt env)) ∧ SwapAccts env 0x400000008
 
 theorem entry_swap (env : SvmState) (hp : SwapIx env) :
-    (LeanAmm.entrypoint inputStart).runEntry env =
+    (RattleAMM.entrypoint inputStart).runEntry env =
       if (env.readU64 (ixAt env)) ≥ 1 then
         if env.readU64 0x400000000 = 11 then
-          (LeanAmm.swap 0x400000008 (ixAt env + 8 + env.readU64 (ixAt env)) (ixAt env + 8)
+          (RattleAMM.swap 0x400000008 (ixAt env + 8 + env.readU64 (ixAt env)) (ixAt env + 8)
             (env.readU64 (ixAt env))).runEntry env
         else (Err.notEnoughAccountKeys, env)
       else (Err.invalidInstructionData, env) := by
-  unfold LeanAmm.entrypoint
+  unfold RattleAMM.entrypoint
   have h2 : env.readU8 (ixAt env + 8) = 2 := hp.2.2.1
   unfold ixAt at h2 ⊢
   simp only [SolanaM.runEntry, ↓bind_apply, Input.parseIxOnly, Input.numAccounts, Input.firstAccount, rawLoadU64,

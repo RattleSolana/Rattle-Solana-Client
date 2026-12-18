@@ -5,7 +5,7 @@ set_option linter.unusedSimpArgs false
 namespace Spec.Amm
 open LeanSVM
 
-local notation "is" => Built.lean_amm.insns
+local notation "is" => Built.rattle_amm.insns
 
 set_option maxHeartbeats 4000000 in
 theorem swap_refines : SwapRefines (fun s => CpiSeesContents s.cpiHandler) := by
@@ -34,7 +34,7 @@ theorem swap_refines : SwapRefines (fun s => CpiSeesContents s.cpiHandler) := by
   generalize hn8 : nextAcc s c7 = c8 at *
   generalize hn9 : nextAcc s c8 = c9 at *
   generalize hn10 : nextAcc s c9 = c10 at *
-  unfold LeanAmm.swap
+  unfold RattleAMM.swap
   simp (config := { implicitDefEqProofs := false }) only [↓bind_apply, SolanaM.require, AccountView.requireNonDup,
     rawLoadU8, andThen_ok]
   have E8 : ∀ c k : UInt64, InInput c → k.toNat ≤ 2 ^ 20 → e.readU8 (c + k) = s.readU8 (c + k) := fun c k hc hk =>

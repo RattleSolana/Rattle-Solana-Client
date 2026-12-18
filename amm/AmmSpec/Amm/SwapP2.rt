@@ -5,12 +5,12 @@ set_option linter.unusedSimpArgs false
 namespace Spec.Amm
 open LeanSVM
 
-local notation "is" => Built.lean_amm.insns
+local notation "is" => Built.rattle_amm.insns
 
 section
-open LeanSVM.Math LeanSVM.CPI LeanAmm
+open LeanSVM.Math LeanSVM.CPI RattleAMM
 
-/-- The swap's source after its nine account checks (`LeanAmm.swap`'s text from there), the accounts being the
+/-- The swap's source after its nine account checks (`RattleAMM.swap`'s text from there), the accounts being the
 cursors `c1` … `c9` after `a0`. -/
 def rest1 (a0 prog ix c1 c2 c3 c4 c5 c6 c7 c8 c9 : UInt64) : SolanaM Unit := do
   checkTokenOr2022Prog c9
@@ -92,7 +92,7 @@ theorem phase2 {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
     iterate 1 bstep [x1_0, x1_6, x1_7, x1_8, x1_9, x1_10, htp]
     sstep [htp]
     exact fin_exit (pc := 1790) (by simp) h (by simp [set_apply, code, x1_0, htp]) (by simp only [after]; agree_tac hag)
-  sstep [htp, nextCursor_eq, hn10, LeanAmm.tokenProgramAt]
+  sstep [htp, nextCursor_eq, hn10, RattleAMM.tokenProgramAt]
   iterate 2 bstep [x1_0, x1_6, x1_7, x1_8, x1_9, x1_10, htp]
   obtain ⟨v2, e2, rg2, hQ2, x2_0, x2_6, x2_7, x2_8, x2_9, x2_10, h⟩ :=
     call_step (by simp) nextCursor_does (by simp) trivial h

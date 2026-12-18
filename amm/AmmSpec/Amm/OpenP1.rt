@@ -4,7 +4,7 @@ import AmmSpec.Amm.DepositP1
 /-!
 # The AMM build's pool opening
 
-`open_pool_refines`: the function at 2465 does what `LeanAmm.openPool` does, under `OpenPoolRefines`' layout
+`open_pool_refines`: the function at 2465 does what `RattleAMM.openPool` does, under `OpenPoolRefines`' layout
 hypotheses, for every CPI handler that sees only what a called program sees.
 -/
 
@@ -13,15 +13,15 @@ set_option linter.unusedSimpArgs false
 namespace Spec.Amm
 open LeanSVM
 
-local notation "is" => Built.lean_amm.insns
+local notation "is" => Built.rattle_amm.insns
 
 theorem openPool_eq (a0 prog ix len : UInt64) :
-    LeanAmm.openPool a0 prog ix len = (do
+    RattleAMM.openPool a0 prog ix len = (do
       SolanaM.require (len >= 4) Err.invalidInstructionData
-      let _ ← LeanAmm.openCore a0 prog ix true
+      let _ ← RattleAMM.openCore a0 prog ix true
       pure ()) := rfl
 
-/-- The function at 2465 does what `LeanAmm.openPool` does, for memories satisfying `H`, as `DepositRefines`
+/-- The function at 2465 does what `RattleAMM.openPool` does, for memories satisfying `H`, as `DepositRefines`
 says of the deposit: its program id and instruction (r2, r3) and its eleven accounts (from r1) lie in the input
 region, and its frame is the one the entrypoint gives it. -/
 def OpenPoolRefines (H : SvmState → Prop) : Prop :=
@@ -29,8 +29,8 @@ def OpenPoolRefines (H : SvmState → Prop) : Prop :=
     { s with mem := e.mem } = e → AgreeFrom inputStart e s → s.stackSp = 0x200001000 →
     InInput (reg 2) → InInput (reg 3) → AcctsN' s (reg 1) 10 → reg 10 = 0x200002000 →
     Halts is ⟨reg, 2465, [f], e⟩ o →
-    ∃ e', Returns is f [] ((LeanAmm.openPool (reg 1) (reg 2) (reg 3) (reg 4)).runEntry s).1 e' o ∧
-      AgreeFrom inputStart e' ((LeanAmm.openPool (reg 1) (reg 2) (reg 3) (reg 4)).runEntry s).2
+    ∃ e', Returns is f [] ((RattleAMM.openPool (reg 1) (reg 2) (reg 3) (reg 4)).runEntry s).1 e' o ∧
+      AgreeFrom inputStart e' ((RattleAMM.openPool (reg 1) (reg 2) (reg 3) (reg 4)).runEntry s).2
 
 set_option maxHeartbeats 4000000 in
 theorem open_pool_refines : OpenPoolRefines (fun s => CpiSeesContents s.cpiHandler) := by
@@ -76,7 +76,7 @@ theorem open_pool_refines : OpenPoolRefines (fun s => CpiSeesContents s.cpiHandl
   have hl4' : 4 ≤ reg 4 := hl4
   have hlen' : (e.writeU64 8589942752 (reg 2) |>.writeU64 8589942744 (reg 3) |>.writeU64 8589942664 (reg 4)).readU64 8589942664 = reg 4 := by
     simp (disch := decide) only [Kit.readU64_writeU64_same, rdlit64]
-  sstep [hl4, LeanAmm.openCore, AccountView.requireNonDup]
+  sstep [hl4, RattleAMM.openCore, AccountView.requireNonDup]
   bstep [hr10, hlen]
   bstep [hr10, E8']
   by_cases hnd : s.readU8 (reg 1) = 255
@@ -211,7 +211,7 @@ theorem open_pool_refines : OpenPoolRefines (fun s => CpiSeesContents s.cpiHandl
     hlen hn9 hn10
     (by simp (disch := decide) only [Kit.readU64_writeU64_same, rdlit64]) h
   unfold orest2 at key
-  simp only [LeanAmm.tokenProgramAt] at key ⊢
+  simp only [RattleAMM.tokenProgramAt] at key ⊢
   sstep_at key
   sstep []
   exact key

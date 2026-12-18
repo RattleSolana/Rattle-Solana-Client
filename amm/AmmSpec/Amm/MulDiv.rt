@@ -5,7 +5,7 @@ import AmmSpec.Proofs.MulDivTest
 /-!
 # The AMM build's `mulDiv64`
 
-lean-svm outlines `mulDiv64` once per binary when it is used more than once: in build/lean_amm.so it is the
+lean-svm outlines `mulDiv64` once per binary when it is used more than once: in build/rattle_amm.so it is the
 function at 1014, the factors and divisor in r1..r3, where to put the quotient in r4; its slow path calls
 `mulDiv128Slow` at 961 (`Spec.slow_call`). `mulDiv64_does`: it stores ⌊a·b/d⌋ and returns 0, or returns the
 overflow error exactly when d = 0 or the quotient does not fit, touching nothing else but the 8 bytes below its
@@ -17,7 +17,7 @@ set_option linter.unusedSimpArgs false
 namespace Spec.Amm
 open LeanSVM
 
-local notation "is" => Built.lean_amm.insns
+local notation "is" => Built.rattle_amm.insns
 
 /-- `m` is `env` but for the 8 bytes at `p`. -/
 def Below (m env : SvmState) (p : UInt64) : Prop :=
@@ -66,7 +66,7 @@ theorem mulDiv64_does :
       simp [set_apply, UInt64.toNat_div, UInt64.toNat_mul, Nat.mod_eq_of_lt hm]
   · -- the slow path: mulDiv128Slow at 961
     rename_i hd0 _ _ _
-    have hc := slow_call Spec.Proofs.lean_amm_mulDiv_at.1 Spec.Proofs.lean_amm_mulDiv_at.2 (by simp; omega) h
+    have hc := slow_call Spec.Proofs.rattle_amm_mulDiv_at.1 Spec.Proofs.rattle_amm_mulDiv_at.2 (by simp; omega) h
     simp only [set_apply] at hc; simp at hc
     cases hm : Kit.MD.mulDiv128Slow (reg 1) (reg 2) (reg 3) (reg 10 + 18446744073709551608) env with
     | ok u env2 =>

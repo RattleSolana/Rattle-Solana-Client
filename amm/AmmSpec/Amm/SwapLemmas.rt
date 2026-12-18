@@ -135,14 +135,14 @@ theorem mulDiv64_src (a b d : UInt64) (s : SvmState) (hsp : 8 ≤ s.stackSp.toNa
     exact ⟨{ s with stackSp := s.stackSp - 8 }, by simp only [hm, andThen_err], Or.inr hbig, fr _ (AgreeFrom.refl _ _),
       rfl⟩
 
-local notation "is" => Built.lean_amm.insns
+local notation "is" => Built.rattle_amm.insns
 
 /-- A run of the swap's function ends as the source's run `r` does: the same code, returned to the caller, and a
 memory agreeing with the source's from `inputStart` up. -/
 def Fin (f : Frame) (o : Out) (r : SvmStep Unit) : Prop :=
   ∃ e', Returns is f [] (code r) e' o ∧ AgreeFrom inputStart e' (after r)
 
-theorem fin_exit {pc : Nat} (hx : Built.lean_amm.insns.getD pc .bad = .exit) {rg : Nat → UInt64} {f : Frame} {o : Out} {e' : SvmState}
+theorem fin_exit {pc : Nat} (hx : Built.rattle_amm.insns.getD pc .bad = .exit) {rg : Nat → UInt64} {f : Frame} {o : Out} {e' : SvmState}
     {r : SvmStep Unit} (h : Halts is ⟨rg, pc, [f], e'⟩ o) (h0 : rg 0 = code r)
     (hag : AgreeFrom inputStart e' (after r)) : Fin f o r :=
   ⟨e', Returns.congr_v h0.symm (exit_returns hx h), hag⟩
@@ -266,9 +266,9 @@ macro "sstep" "[" ts:Lean.Parser.Tactic.simpLemma,* "]" : tactic => `(tactic| si
     Bool.false_eq_true, decide_eq_true_eq, rawLoadU8, rawLoadU16, rawLoadU64, beq_iff_eq, ABI.nonDupMarker, fail_apply,
     spure_apply, u8_bne, Bool.not_eq_true', decide_eq_false_iff_not, not_true_eq_false, not_false_eq_true, decide_false, decide_true, Bool.and_false, Bool.and_true,
     Bool.false_and, Bool.true_and,
-    loadU8, loadU16, loadU64, AccountView.dataPtr, ABI.accDataOffset, LeanAmm.offMintA, LeanAmm.offMintB,
-    LeanAmm.offVaultA, LeanAmm.offVaultB, LeanAmm.offResA, LeanAmm.offResB, LeanAmm.offDecA, LeanAmm.offDecB, LeanAmm.offFee,
-    LeanAmm.offBump, LeanAmm.offVirtA, LeanAmm.offVirtB, LeanAmm.offAuth, $ts,*])
+    loadU8, loadU16, loadU64, AccountView.dataPtr, ABI.accDataOffset, RattleAMM.offMintA, RattleAMM.offMintB,
+    RattleAMM.offVaultA, RattleAMM.offVaultB, RattleAMM.offResA, RattleAMM.offResB, RattleAMM.offDecA, RattleAMM.offDecB, RattleAMM.offFee,
+    RattleAMM.offBump, RattleAMM.offVirtA, RattleAMM.offVirtB, RattleAMM.offAuth, $ts,*])
 
 /-- `sstep`, at a hypothesis. -/
 macro "sstep_at " x:ident : tactic => `(tactic| simp (config := { implicitDefEqProofs := false }) only
@@ -276,16 +276,16 @@ macro "sstep_at " x:ident : tactic => `(tactic| simp (config := { implicitDefEqP
     Bool.false_eq_true, decide_eq_true_eq, rawLoadU8, rawLoadU16, rawLoadU64, beq_iff_eq, ABI.nonDupMarker, fail_apply,
     spure_apply, u8_bne, Bool.not_eq_true', decide_eq_false_iff_not, not_true_eq_false, not_false_eq_true, decide_false, decide_true, Bool.and_false, Bool.and_true,
     Bool.false_and, Bool.true_and,
-    loadU8, loadU16, loadU64, AccountView.dataPtr, ABI.accDataOffset, LeanAmm.offMintA, LeanAmm.offMintB,
-    LeanAmm.offVaultA, LeanAmm.offVaultB, LeanAmm.offResA, LeanAmm.offResB, LeanAmm.offDecA, LeanAmm.offDecB, LeanAmm.offFee,
-    LeanAmm.offBump, LeanAmm.offVirtA, LeanAmm.offVirtB, LeanAmm.offAuth] at $x:ident)
+    loadU8, loadU16, loadU64, AccountView.dataPtr, ABI.accDataOffset, RattleAMM.offMintA, RattleAMM.offMintB,
+    RattleAMM.offVaultA, RattleAMM.offVaultB, RattleAMM.offResA, RattleAMM.offResB, RattleAMM.offDecA, RattleAMM.offDecB, RattleAMM.offFee,
+    RattleAMM.offBump, RattleAMM.offVirtA, RattleAMM.offVirtB, RattleAMM.offAuth] at $x:ident)
 
 /-- The build's two-way selection of a constant: `r := cond ? B : A` (a jump over one move, a jump past the other). -/
 theorem sel2 {pc d r : Nat} {op A B : UInt64} {reg : Nat → UInt64} {fs : List Frame} {env : SvmState} {o : Out}
-    (h0 : Built.lean_amm.insns.getD pc .bad = .jmp true op d (.imm 0) (pc + 3))
-    (h1 : Built.lean_amm.insns.getD (pc + 1) .bad = .alu true 0xb0 r (.imm A))
-    (h2 : Built.lean_amm.insns.getD (pc + 2) .bad = .ja (pc + 4))
-    (h3 : Built.lean_amm.insns.getD (pc + 3) .bad = .alu true 0xb0 r (.imm B))
+    (h0 : Built.rattle_amm.insns.getD pc .bad = .jmp true op d (.imm 0) (pc + 3))
+    (h1 : Built.rattle_amm.insns.getD (pc + 1) .bad = .alu true 0xb0 r (.imm A))
+    (h2 : Built.rattle_amm.insns.getD (pc + 2) .bad = .ja (pc + 4))
+    (h3 : Built.rattle_amm.insns.getD (pc + 3) .bad = .alu true 0xb0 r (.imm B))
     (h : Halts is ⟨reg, pc, fs, env⟩ o) :
     Halts is ⟨set reg r (if jumpTaken op (reg d) 0 then B else A), pc + 4, fs, env⟩ o := by
   rw [halts_iff] at h; simp [step, h0, Src.get] at h
@@ -300,10 +300,10 @@ theorem sel2 {pc d r : Nat} {op A B : UInt64} {reg : Nat → UInt64} {fs : List 
 
 /-- The swap's `aToB` flag in r7: 1 when r8 is 0, else 0. -/
 theorem sel1 {pc : Nat} {reg : Nat → UInt64} {fs : List Frame} {env : SvmState} {o : Out}
-    (h0 : Built.lean_amm.insns.getD pc .bad = .alu true 0xb0 5 (.imm 0))
-    (h1 : Built.lean_amm.insns.getD (pc + 1) .bad = .alu true 0xb0 7 (.imm 1))
-    (h2 : Built.lean_amm.insns.getD (pc + 2) .bad = .jmp true 0x10 8 (.reg 5) (pc + 4))
-    (h3 : Built.lean_amm.insns.getD (pc + 3) .bad = .alu true 0xb0 7 (.imm 0))
+    (h0 : Built.rattle_amm.insns.getD pc .bad = .alu true 0xb0 5 (.imm 0))
+    (h1 : Built.rattle_amm.insns.getD (pc + 1) .bad = .alu true 0xb0 7 (.imm 1))
+    (h2 : Built.rattle_amm.insns.getD (pc + 2) .bad = .jmp true 0x10 8 (.reg 5) (pc + 4))
+    (h3 : Built.rattle_amm.insns.getD (pc + 3) .bad = .alu true 0xb0 7 (.imm 0))
     (h : Halts is ⟨reg, pc, fs, env⟩ o) :
     Halts is ⟨set (set reg 5 0) 7 (if reg 8 = 0 then 1 else 0), pc + 4, fs, env⟩ o := by
   rw [halts_iff] at h; simp [step, h0, Src.get, alu64] at h

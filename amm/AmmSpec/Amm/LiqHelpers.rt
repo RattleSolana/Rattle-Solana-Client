@@ -11,7 +11,7 @@ set_option linter.unusedSimpArgs false
 namespace Spec.Amm
 open LeanSVM
 
-local notation "is" => Built.lean_amm.insns
+local notation "is" => Built.rattle_amm.insns
 
 /-- The account at `acc` is the SPL Token program (its key, word by word). -/
 def splToken (s : SvmState) (acc : UInt64) : Bool :=

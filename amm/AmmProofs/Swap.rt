@@ -3,8 +3,8 @@ import AmmProofs.Extensions
 /-!
 # A swap on the live AMM: fund safety
 
-`swap_ok` is about `LeanAmm.swap`, the very definition `build/lean_amm.so` is compiled from (this file
-changes nothing in `LeanAmm/`; the build's sha256 is unchanged). For a successful swap, it names the accounts
+`swap_ok` is about `RattleAMM.swap`, the very definition `build/rattle_amm.so` is compiled from (this file
+changes nothing in `RattleAMM/`; the build's sha256 is unchanged). For a successful swap, it names the accounts
 the instruction walked (user, pool, authority, mints in and out, vaults in and out, the user's token accounts
 in and out, the input token program, the next slot) and, given where the loader put them (`SwapLayout`), says
 (`SwapDone`):
@@ -37,7 +37,7 @@ walk) is open work (`AmmProofs/Summary.lean`).
 
 namespace AmmProofs
 
-open LeanSVM LeanSVM.CPI Kit LeanAmm
+open LeanSVM LeanSVM.CPI Kit RattleAMM
 
 /-! Reading through a frame: a state that agrees with another wherever `P` holds reads the same there. -/
 
@@ -346,7 +346,7 @@ theorem parseIxOnly_ok {input : Ptr} {s s' : SvmState} {r : UInt64 × AccountVie
   have h3 := load64_ok h2
   exact (pure_ok h3).2.symm ▸ rfl
 
-/-- The AMM's entrypoint (`LeanAmm.entrypoint`): a successful run whose instruction is a swap (byte 2) parsed its input
+/-- The AMM's entrypoint (`RattleAMM.entrypoint`): a successful run whose instruction is a swap (byte 2) parsed its input
 without changing anything, and then did what `swap_ok` says, for the accounts the instruction names. -/
 theorem entrypoint_swap {input : Ptr} {s s' : SvmState} {u : Unit}
     (hT1 : TransferCheckedSpecFor MintHarmless s.cpiHandler tokenProgramKey)

@@ -3,7 +3,7 @@ import AmmSpec.Amm.Entry
 /-!
 # The AMM build's helper functions
 
-Each `*_does` theorem: the function of build/lean_amm.so at that index, as `CallDoes` (its value and memory
+Each `*_does` theorem: the function of build/rattle_amm.so at that index, as `CallDoes` (its value and memory
 as functions of its arguments), matched to the source's function by a `*_src` theorem of the same form.
 -/
 
@@ -13,7 +13,7 @@ set_option linter.unnecessarySimpa false
 namespace Spec.Amm
 open LeanSVM
 
-local notation "is" => Built.lean_amm.insns
+local notation "is" => Built.rattle_amm.insns
 
 set_option hygiene false in
 /-- Steps a callee to its `exit` (then `h : Returns ..`), splitting at each branch. -/
@@ -46,9 +46,9 @@ theorem pubkeyEq_does :
 def recorded (s : SvmState) (pool acc off : UInt64) : Bool := keyEq s (pool + 88 + off) (acc + 8)
 
 theorem requireRecorded_src (s : SvmState) (pool acc off : UInt64) :
-    LeanAmm.requireRecorded pool acc off s =
+    RattleAMM.requireRecorded pool acc off s =
       if recorded s pool acc off then .ok () s else .err Err.invalidAccountData s := by
-  unfold LeanAmm.requireRecorded recorded
+  unfold RattleAMM.requireRecorded recorded
   simp only [↓bind_apply, AccountView.dataPtr, AccountView.keyPtr, pubkeyEq_src, andThen_ok, SolanaM.require,
     ABI.accDataOffset, ABI.accKeyOffset]
   split <;> rfl
@@ -70,17 +70,17 @@ def poolCheck (s : SvmState) (pool prog : UInt64) : UInt64 :=
   if s.readU8 (pool + 2) = 0 then Err.invalidAccountData
   else if !keyEq s (pool + 40) prog then Err.illegalOwner
   else if s.readU64 (pool + 80) ≠ 256 then Err.invalidAccountData
-  else if s.readU64 (pool + 88) ≠ LeanAmm.magic then Err.uninitializedAccount
+  else if s.readU64 (pool + 88) ≠ RattleAMM.magic then Err.uninitializedAccount
   else 0
 
 theorem checkPool_src (s : SvmState) (pool prog : UInt64) :
-    LeanAmm.checkPool pool prog s = if poolCheck s pool prog = 0 then .ok () s else .err (poolCheck s pool prog) s := by
-  unfold LeanAmm.checkPool poolCheck
+    RattleAMM.checkPool pool prog s = if poolCheck s pool prog = 0 then .ok () s else .err (poolCheck s pool prog) s := by
+  unfold RattleAMM.checkPool poolCheck
   simp only [↓bind_apply, AccountView.isWritable, AccountView.ownerPtr, AccountView.dataLen, AccountView.dataPtr,
     rawLoadU8, rawLoadU64, loadU64, pubkeyEq_src, andThen_ok, Pure.pure, SolanaM.pure, ABI.accIsWritableOffset,
     ABI.accOwnerOffset, ABI.accDataLenOffset, ABI.accDataOffset, UInt64.add_zero]
   by_cases h0 : s.readU8 (pool + 2) = 0 <;> by_cases h1 : keyEq s (pool + 40) prog <;>
-  by_cases h2 : s.readU64 (pool + 80) = 256 <;> by_cases h3 : s.readU64 (pool + 88) = LeanAmm.magic <;>
+  by_cases h2 : s.readU64 (pool + 80) = 256 <;> by_cases h3 : s.readU64 (pool + 88) = RattleAMM.magic <;>
   simp [h0, h1, h2, h3, SolanaM.require, SolanaM.fail, SolanaM.pure, andThen_ok, andThen_err, Err.invalidAccountData,
     Err.illegalOwner, Err.uninitializedAccount, pubkeyEq_src]
 
@@ -95,9 +95,9 @@ theorem checkPool_does :
   all_goals (refine ⟨_, _, ⟨rfl, rfl⟩, ?_⟩; simp only [set_apply] at h; simp at h; simpa [poolCheck, *] using h)
 
 theorem nextDistinct_src (s : SvmState) (acc : UInt64) :
-    LeanAmm.nextDistinct acc s =
+    RattleAMM.nextDistinct acc s =
       if s.readU8 (nextAcc s acc) = 0xFF then .ok (nextAcc s acc) s else .err Err.invalidAccountData s := by
-  unfold LeanAmm.nextDistinct
+  unfold RattleAMM.nextDistinct
   simp only [↓bind_apply, nextCursor_eq, andThen_ok, AccountView.requireNonDup, rawLoadU8]
   by_cases h : s.readU8 (nextAcc s acc) = 0xFF <;>
     simp [h, SolanaM.require, SolanaM.fail, SolanaM.pure, Pure.pure, andThen_ok, andThen_err, ABI.nonDupMarker]

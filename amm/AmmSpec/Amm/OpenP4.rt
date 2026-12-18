@@ -5,12 +5,12 @@ set_option linter.unusedSimpArgs false
 namespace Spec.Amm
 open LeanSVM
 
-local notation "is" => Built.lean_amm.insns
+local notation "is" => Built.rattle_amm.insns
 
 section
-open LeanSVM.Math LeanSVM.CPI LeanAmm
+open LeanSVM.Math LeanSVM.CPI RattleAMM
 
-/-- Opening a pool, from its zero-byte `Allocate` (`LeanAmm.openCore`'s text from there, with an LP mint). -/
+/-- Opening a pool, from its zero-byte `Allocate` (`RattleAMM.openCore`'s text from there, with an LP mint). -/
 def orest4 (a0 c1 c2 c3 c4 c5 c6 c7 c8 c10 pA pB : UInt64) (bump : UInt8) (fee : UInt16) : SolanaM Unit := do
   let _ ← (do
     systemAllocateSigned c7 c1 0 tagAuth (AccountView.keyPtr a0) bump
@@ -99,18 +99,18 @@ theorem ophase4 {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
       (by simp [set_apply]) (by simp [set_apply, inputStart]) (by simp [set_apply]) (by omega) (by omega) h
   simp only [set_apply] at e0 e6 e7 e8 e9 e10 hagT hfrT
   simp at e0 e6 e7 e8 e9 e10 hagT hfrT
-  rcases alloc_cases c7 c1 0 LeanAmm.tagAuth (a0 + 8) bump s with ⟨⟨hok, hk⟩ | ⟨herr, hkne⟩, hcA, hspA⟩
+  rcases alloc_cases c7 c1 0 RattleAMM.tagAuth (a0 + 8) bump s with ⟨⟨hok, hk⟩ | ⟨herr, hkne⟩, hcA, hspA⟩
   case inr =>
     rw [herr]
     iterate 3 bstep [e0, e6, e7, e8, e9, e10, hkne]
     exact fin_exit (pc := 2755) (by simp) h (by simp [fail_apply, andThen_err, set_apply, code, e0]) (by simp only [after]; exact hagT)
   rw [hok]
   simp only [andThen_ok]
-  have hl2T := alloc_keep_len (sys := c7) (space := 0) (tag := LeanAmm.tagAuth) (key := a0 + 8) (bump := bump)
+  have hl2T := alloc_keep_len (sys := c7) (space := 0) (tag := RattleAMM.tagAuth) (key := a0 + 8) (bump := bump)
     (by omega) (by omega) hc2 hc1 hl1 (fun a h1 _ => away_lt hg1 h1)
-  have hl3T := alloc_keep_len (sys := c7) (space := 0) (tag := LeanAmm.tagAuth) (key := a0 + 8) (bump := bump)
+  have hl3T := alloc_keep_len (sys := c7) (space := 0) (tag := RattleAMM.tagAuth) (key := a0 + 8) (bump := bump)
     (by omega) (by omega) hc3 hc1 hl1 (fun a h1 _ => away_lt (Gap.trans hg1 hg2) h1)
-  generalize hT1 : after (CPI.systemAllocateSigned c7 c1 0 LeanAmm.tagAuth (a0 + 8) bump s) = T1 at *
+  generalize hT1 : after (CPI.systemAllocateSigned c7 c1 0 RattleAMM.tagAuth (a0 + 8) bump s) = T1 at *
   have u : ∀ (A v : UInt64), A.toNat + 8 + 384 ≤ 8589946880 → A.toNat + 8 ≤ 8589942760 → E.readU64 A = v →
       env1.readU64 A = v := by
     intro A v h1 h2 he; rw [fr_rd hfrT A h1]
@@ -215,7 +215,7 @@ theorem ophase4 {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
   have t8 : ∀ x : UInt8, x.toUInt64.toUInt8 = x := fun x => by simp
   have t16 : ∀ x : UInt16, x.toUInt64.toUInt16 = x := fun x => by simp
   sstep [storeU64, storeU8, storeU16, rawStoreU64, rawStoreU8, rawStoreU16, pubkeyCopy_src, UInt64.add_assoc,
-    UInt64.reduceAdd, UInt64.add_zero, LeanAmm.offMagic, LeanAmm.offLpMint]
+    UInt64.reduceAdd, UInt64.add_zero, RattleAMM.offMagic, RattleAMM.offLpMint]
   iterate 15 bstep [hq5, x5_0, x5_6, x5_7, x5_8, x5_9, x5_10, w2, w3, w4, w5, w6, wA, wB, wb, wf, w2k, w3k, wl, wdA, wdB, t8, t16, rd_w64_in1, rd_w8_in1, rd_w16_in1, rd_keyCopy_in]
   obtain ⟨k1, ek1, rk1, ⟨-, hk1⟩, y1_0, y1_6, y1_7, y1_8, y1_9, y1_10, h⟩ := call_step (by simp) pubkeyCopy_does (by simp) trivial h
   simp only [set_apply] at hk1 y1_6 y1_7 y1_8 y1_9 y1_10; simp (disch := first | decide | assumption) [x5_0, x5_6, x5_7, x5_8, x5_9, x5_10, w2, w3, w4, w5, w6, wA, wB, wb, wf, w2k, w3k, wl, wdA, wdB, rd_w64_in1, rd_w8_in1, rd_w16_in1, rd_keyCopy_in, UInt64.add_assoc, UInt64.reduceAdd] at hk1 y1_6 y1_7 y1_8 y1_9 y1_10

@@ -5,12 +5,12 @@ set_option linter.unusedSimpArgs false
 namespace Spec.Amm
 open LeanSVM
 
-local notation "is" => Built.lean_amm.insns
+local notation "is" => Built.rattle_amm.insns
 
 section
-open LeanSVM.Math LeanSVM.CPI LeanAmm
+open LeanSVM.Math LeanSVM.CPI RattleAMM
 
-/-- The withdrawal's source after its accounts are checked (`LeanAmm.withdraw`'s text from there). -/
+/-- The withdrawal's source after its accounts are checked (`RattleAMM.withdraw`'s text from there). -/
 def wrest3 (a0 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 pA pB ix : UInt64) : SolanaM Unit := do
   let shares ← loadU64 ix 1
   let minA ← loadU64 ix 9
@@ -72,7 +72,7 @@ theorem wphase3 {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
   have comm : ∀ x : UInt64, x + (c1 + 88) = c1 + 88 + x := fun x => UInt64.add_comm _ _
   sstep []
   iterate 10 bstep [r8, r9, r10, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, E64]
-  sstep [UInt64.add_assoc, UInt64.reduceAdd, LeanAmm.offShares]
+  sstep [UInt64.add_assoc, UInt64.reduceAdd, RattleAMM.offShares]
   generalize hsh : s.readU64 (ix + 1) = shares at *
   generalize hmA : s.readU64 (ix + 9) = minA at *
   generalize hmB : s.readU64 (ix + 17) = minB at *
@@ -95,7 +95,7 @@ theorem wphase3 {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
   generalize hrA : s.readU64 (c1 + 296) = resA at *
   generalize hrB : s.readU64 (c1 + 304) = resB at *
   generalize hsu : s.readU64 (c1 + 312) = supply at *
-  sstep [LeanAmm.withdrawStep, LeanAmm.locked]
+  sstep [RattleAMM.withdrawStep, RattleAMM.locked]
   by_cases hs0 : shares = 0
   case pos =>
     iterate 2 bstep [hs0]
@@ -237,7 +237,7 @@ theorem wphase3 {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
     h
   unfold wrest4 at key
   sstep_at key
-  simp only [LeanAmm.offShares] at key ⊢
+  simp only [RattleAMM.offShares] at key ⊢
   exact key
 
 end Spec.Amm

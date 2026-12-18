@@ -1,12 +1,12 @@
 import Spec.Sbpf
 
-/-! lean_amm.so (build/lean_amm.so, sha256 c4f6e7e8…cfb48a): its code only, from scripts/spec-gen.mjs with the
+/-! rattle_amm.so (build/rattle_amm.so, sha256 c4f6e7e8…cfb48a): its code only, from scripts/spec-gen.mjs with the
 decoded-instruction table left out (checking it whole takes the kernel over half an hour); instructions are read
 one at a time with `Spec.insns_getD`. -/
 
 namespace Spec.Built
 
-def lean_amm : Prog where
+def rattle_amm : Prog where
   code := #[
     0x0000000000001679, 0x00000000000017bf, 0x0000000800000707, 0x00000000000078bf, 
     0x00000000000069bf, 0x0000000000060915, 0x00000000000081bf, 0x0000003f00001085, 
@@ -701,6 +701,6 @@ def lean_amm : Prog where
   ro := ⟨#[]⟩
   entry := 0
 
-@[simp] theorem lean_amm_entry : lean_amm.entry = 0 := rfl
+@[simp] theorem rattle_amm_entry : rattle_amm.entry = 0 := rfl
 
 end Spec.Built

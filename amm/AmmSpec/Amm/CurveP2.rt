@@ -6,13 +6,13 @@ set_option linter.unusedSimpArgs false
 namespace Spec.Amm
 open LeanSVM
 
-local notation "is" => Built.lean_amm.insns
+local notation "is" => Built.rattle_amm.insns
 
 theorem u8eq7 (x : UInt8) : x.toUInt64 = 7 ↔ x = 7 := by
   have := u8_toUInt64_eq x 7 (by decide); simpa using this
 
 section
-open LeanSVM.Math LeanSVM.CPI LeanAmm
+open LeanSVM.Math LeanSVM.CPI RattleAMM
 
 /-- A curve, from its second token program (its first, `pA`, found; `c8` the cursor after the token program `c7`). -/
 def crest2b (a0 prog ix c1 c2 c3 c4 c5 c6 c7 c8 pA : UInt64) : SolanaM Unit := do
@@ -149,7 +149,7 @@ theorem cphase2b {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
   have E8' : ∀ c : UInt64, InInput c → E.readU8 c = s.readU8 c := fun c hc => readU8_agree hag hc.1
   have ENext : ∀ c : UInt64, InInput c → nextAcc E c = nextAcc s c := fun c hc => nextAcc_agree hag hc
   have ETok : ∀ c : UInt64, InInput c → tokenProg E c = tokenProg s c := fun c hc => tokenProg_agree hag hc
-  sstep [nextCursor_eq, hn9, LeanAmm.tokenProgramAt]
+  sstep [nextCursor_eq, hn9, RattleAMM.tokenProgramAt]
   iterate 1 bstep [r6, r7, r8, r9, r10]
   obtain ⟨v1, e1, rg1, hQ1, x1_0, x1_6, x1_7, x1_8, x1_9, x1_10, h⟩ :=
     call_step (by simp) nextCursor_does (by simp) trivial h
@@ -190,7 +190,7 @@ theorem cphase2b {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
           (by simp (disch := decide) only [Kit.readU64_writeU64_same, rdlit64, sp])
           (by simp (disch := decide) only [Kit.readU64_writeU64_same, rdlit64, si]) h
     unfold crest3 at key
-    simp only [LeanAmm.tokenProgramAt, nextCursor_eq, hn9] at key
+    simp only [RattleAMM.tokenProgramAt, nextCursor_eq, hn9] at key
     sstep_at key
     exact key
   sstep [hff]
@@ -213,7 +213,7 @@ theorem cphase2b {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
           (by simp (disch := decide) only [Kit.readU64_writeU64_same, rdlit64, sp])
           (by simp (disch := decide) only [Kit.readU64_writeU64_same, rdlit64, si]) h
     unfold crest3 at key
-    simp only [LeanAmm.tokenProgramAt, nextCursor_eq, hn9] at key
+    simp only [RattleAMM.tokenProgramAt, nextCursor_eq, hn9] at key
     sstep_at key
     exact key
   sstep [h7]
@@ -239,7 +239,7 @@ theorem cphase2b {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
         (by simp (disch := decide) only [Kit.readU64_writeU64_same, rdlit64, sp])
         (by simp (disch := decide) only [Kit.readU64_writeU64_same, rdlit64, si]) h
   unfold crest3 at key
-  simp only [LeanAmm.tokenProgramAt, nextCursor_eq, hn9] at key
+  simp only [RattleAMM.tokenProgramAt, nextCursor_eq, hn9] at key
   sstep_at key
   exact key
 
@@ -272,7 +272,7 @@ theorem cphase2 {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
   have E8' : ∀ c : UInt64, InInput c → E.readU8 c = s.readU8 c := fun c hc => readU8_agree hag hc.1
   have ENext : ∀ c : UInt64, InInput c → nextAcc E c = nextAcc s c := fun c hc => nextAcc_agree hag hc
   have ETok : ∀ c : UInt64, InInput c → tokenProg E c = tokenProg s c := fun c hc => tokenProg_agree hag hc
-  sstep [nextCursor_eq, hn8, LeanAmm.tokenProgramAt]
+  sstep [nextCursor_eq, hn8, RattleAMM.tokenProgramAt]
   iterate 3 bstep [r6, r7, r9, r10, s7]
   obtain ⟨v1, e1, rg1, hQ1, x1_0, x1_6, x1_7, x1_8, x1_9, x1_10, h⟩ :=
     call_step (by simp) nextCursor_does (by simp) trivial h
@@ -312,7 +312,7 @@ theorem cphase2 {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
           (by simp (disch := decide) only [Kit.readU64_writeU64_same, rdlit64])
           (by simp (disch := decide) only [Kit.readU64_writeU64_same, rdlit64]) h
     unfold crest2b at key
-    simp only [LeanAmm.tokenProgramAt, nextCursor_eq, hn9] at key
+    simp only [RattleAMM.tokenProgramAt, nextCursor_eq, hn9] at key
     sstep_at key
     exact key
   sstep [hff]
@@ -337,7 +337,7 @@ theorem cphase2 {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
         (by simp (disch := decide) only [Kit.readU64_writeU64_same, rdlit64])
         (by simp (disch := decide) only [Kit.readU64_writeU64_same, rdlit64]) h
   unfold crest2b at key
-  simp only [LeanAmm.tokenProgramAt, nextCursor_eq, hn9] at key
+  simp only [RattleAMM.tokenProgramAt, nextCursor_eq, hn9] at key
   sstep_at key
   exact key
 

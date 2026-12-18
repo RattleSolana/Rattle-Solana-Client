@@ -1,16 +1,16 @@
-import LeanAmm.Math
-import LeanAmm.Program
+import RattleAMM.Math
+import RattleAMM.Program
 
 /-!
 # The program's arithmetic, verified
 
-`LeanAmm.Program` works out every amount it moves and every count it writes with three functions:
+`RattleAMM.Program` works out every amount it moves and every count it writes with three functions:
 `swapStep`, `depositStep` and `withdrawStep`. These theorems are about those functions themselves, as
 lean-svm runs them (its `SolanaM` over its machine state `SvmState`), not about a model of them: they
 take the definitions the program is compiled from and step through them, with lean-svm's own proven
 specifications of the 128-bit multiply-and-divide (`mulDiv64_ok_spec`, `mulDiv64Ceil_ok_spec`).
 
-For each: whenever it succeeds, its results are the formulas of `LeanAmm.Math` on the inputs read as
+For each: whenever it succeeds, its results are the formulas of `RattleAMM.Math` on the inputs read as
 unbounded numbers (no step overflowed or rounded otherwise), and so the pool's invariants hold of what
 the instruction then writes:
 
@@ -24,7 +24,7 @@ The only assumption is that the program has 32 bytes of stack below its stack po
 (lean-svm's multiply-and-divide may use 8 bytes of it per call).
 -/
 
-namespace LeanAmm.Verify
+namespace RattleAMM.Verify
 
 open LeanSVM LeanSVM.Math
 
@@ -259,4 +259,4 @@ theorem withdrawStep_ok (shares resA resB supply minA minB : UInt64) (s s' : Svm
   · rw [hnA, hnS, hpA]; exact Math.withdrawal_keeps_share_value _ _ _ (by omega)
   · rw [hnB, hnS, hpB]; exact Math.withdrawal_keeps_share_value _ _ _ (by omega)
 
-end LeanAmm.Verify
+end RattleAMM.Verify

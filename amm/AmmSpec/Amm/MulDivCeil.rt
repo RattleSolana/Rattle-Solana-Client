@@ -14,7 +14,7 @@ set_option linter.unusedSimpArgs false
 namespace Spec.Amm
 open LeanSVM
 
-local notation "is" => Built.lean_amm.insns
+local notation "is" => Built.rattle_amm.insns
 
 /-- `mulDiv64Ceil`'s result, `none` for the overflow error. -/
 def ceilRes (a b d : UInt64) : Option UInt64 :=

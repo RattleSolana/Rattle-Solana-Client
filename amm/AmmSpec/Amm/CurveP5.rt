@@ -6,12 +6,12 @@ set_option linter.unusedSimpArgs false
 namespace Spec.Amm
 open LeanSVM
 
-local notation "is" => Built.lean_amm.insns
+local notation "is" => Built.rattle_amm.insns
 
 section
-open LeanSVM.Math LeanSVM.CPI LeanAmm
+open LeanSVM.Math LeanSVM.CPI RattleAMM
 
-/-- A curve's source after its pool is recorded (`LeanAmm.openCurve`'s text from there): the creator, its A account,
+/-- A curve's source after its pool is recorded (`RattleAMM.openCurve`'s text from there): the creator, its A account,
 the creator's transfer of `amountA` into the A vault, and the curve's reserves. -/
 def crest5 (a0 ix c2 c4 c9 pA : UInt64) : SolanaM Unit := do
   let creator ← nextDistinct c9
@@ -106,7 +106,7 @@ theorem cphase5 {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
   have ha' : 0 < amountA := by
     rw [UInt64.lt_iff_toNat_lt]; have : amountA.toNat ≠ 0 := fun e => ha (UInt64.toNat_inj.mp e); simp; omega
   sstep [hv', ha', loadU8, rawLoadU8, AccountView.dataPtr, ABI.accDataOffset, UInt64.add_assoc, UInt64.reduceAdd,
-    LeanAmm.offDecA]
+    RattleAMM.offDecA]
   rw [ttc_src]
   have hs0 : s.stackSp.toNat ≤ inputStart.toNat := by omega
   generalize hb1 : s.stackSp - 32 = b1 at *
@@ -162,7 +162,7 @@ theorem cphase5 {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
     rw [rdlit64 _ _ _ _ (by decide) (by decide) (by decide), rdlit64 _ _ _ _ (by decide) (by decide) (by decide),
       rdlit64 _ _ _ _ (by decide) (by decide) (by decide), rdlit64 _ _ _ _ (by decide) (by decide) (by decide)]
     rw [Kit.readU64_writeU64_same]
-  sstep [storeU64, rawStoreU64, UInt64.add_assoc, UInt64.reduceAdd, LeanAmm.offResA, LeanAmm.offVirtB]
+  sstep [storeU64, rawStoreU64, UInt64.add_assoc, UInt64.reduceAdd, RattleAMM.offResA, RattleAMM.offVirtB]
   iterate 6 bstep [e0, e6, e7, e8, e9, e10, hk0, uv, rd_w64_in1]
   exact fin_exit (pc := 884) (by simp) h (by simp [set_apply, code]) (by simp only [after]; exact (hagT.write64 _ _).write64 _ _)
 

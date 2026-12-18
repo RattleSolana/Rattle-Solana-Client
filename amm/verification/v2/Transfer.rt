@@ -7,7 +7,7 @@ Every path from the entry point to the signed transfer syscall goes
 through the descriptor builder. The control-flow check below covers
 branch targets, wide immediates, calls, returns and the stack pointer.
 -/
-namespace LeanAmmV2.Compiled.Flow.Signer
+namespace RattleAMMV2.Compiled.Flow.Signer
 open Spec LeanSVM Payout
 set_option maxRecDepth 12000
 set_option maxHeartbeats 2000000
@@ -631,4 +631,4 @@ theorem settled_request {fuel : Nat} {t : SvmState}
 
 #print axioms argument_characterization
 #print axioms settled_request
-end LeanAmmV2.Compiled.Flow.Signer
+end RattleAMMV2.Compiled.Flow.Signer

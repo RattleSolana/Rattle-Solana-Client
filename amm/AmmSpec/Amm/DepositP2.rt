@@ -5,12 +5,12 @@ set_option linter.unusedSimpArgs false
 namespace Spec.Amm
 open LeanSVM
 
-local notation "is" => Built.lean_amm.insns
+local notation "is" => Built.rattle_amm.insns
 
 section
-open LeanSVM.Math LeanSVM.CPI LeanAmm
+open LeanSVM.Math LeanSVM.CPI RattleAMM
 
-/-- `LeanAmm.deposit`'s text after its accounts are found and checked (`liquidityAccounts`). -/
+/-- `RattleAMM.deposit`'s text after its accounts are found and checked (`liquidityAccounts`). -/
 def dbody (l : Liquidity) (ixPtr : Ptr) : SolanaM Unit := do
   let maxA ← loadU64 ixPtr 1
   let maxB ← loadU64 ixPtr 9
@@ -50,7 +50,7 @@ def dbody (l : Liquidity) (ixPtr : Ptr) : SolanaM Unit := do
     storeU64 d offShares newSupply
 
 theorem deposit_eq (a0 prog ix len : UInt64) :
-    LeanAmm.deposit a0 prog ix len = (do
+    RattleAMM.deposit a0 prog ix len = (do
       SolanaM.require (len >= 25) Err.invalidInstructionData
       let l ← liquidityAccounts a0 prog
       dbody l ix) := rfl
@@ -150,9 +150,9 @@ theorem dphase2c {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
   by_cases hr3 : recorded s c1 c2 176 = true
   case neg =>
     iterate 1 bstep [x3_0, hr3]
-    sstep [hr3, LeanAmm.offLpMint]
+    sstep [hr3, RattleAMM.offLpMint]
     exact fin_exit (pc := 2458) (by simp) h (by simp [fail_apply, andThen_err, set_apply, code, x3_0, hr3]) (by simp only [after, fail_apply, andThen_err]; agree_tac hag)
-  sstep [hr3, requireRecorded_src, LeanAmm.offLpMint]
+  sstep [hr3, requireRecorded_src, RattleAMM.offLpMint]
   iterate 4 bstep [hr3, x3_0, x3_6, x3_7, x3_8, x3_9, x3_10, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14]
   obtain ⟨v4, e4, rg4, hQ4, x4_0, x4_6, x4_7, x4_8, x4_9, x4_10, h⟩ :=
     call_step (by simp) requireRecorded_does (by simp) trivial h
@@ -163,9 +163,9 @@ theorem dphase2c {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
   by_cases hr4 : recorded s c1 c3 16 = true
   case neg =>
     iterate 1 bstep [x4_0, hr4]
-    sstep [hr4, LeanAmm.offLpMint]
+    sstep [hr4, RattleAMM.offLpMint]
     exact fin_exit (pc := 2458) (by simp) h (by simp [fail_apply, andThen_err, set_apply, code, x4_0, hr4]) (by simp only [after, fail_apply, andThen_err]; agree_tac hag)
-  sstep [hr4, requireRecorded_src, LeanAmm.offLpMint]
+  sstep [hr4, requireRecorded_src, RattleAMM.offLpMint]
   iterate 4 bstep [hr4, x4_0, x4_6, x4_7, x4_8, x4_9, x4_10, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14]
   obtain ⟨v5, e5, rg5, hQ5, x5_0, x5_6, x5_7, x5_8, x5_9, x5_10, h⟩ :=
     call_step (by simp) requireRecorded_does (by simp) trivial h
@@ -176,9 +176,9 @@ theorem dphase2c {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
   by_cases hr5 : recorded s c1 c4 48 = true
   case neg =>
     iterate 1 bstep [x5_0, hr5]
-    sstep [hr5, LeanAmm.offLpMint]
+    sstep [hr5, RattleAMM.offLpMint]
     exact fin_exit (pc := 2458) (by simp) h (by simp [fail_apply, andThen_err, set_apply, code, x5_0, hr5]) (by simp only [after, fail_apply, andThen_err]; agree_tac hag)
-  sstep [hr5, requireRecorded_src, LeanAmm.offLpMint]
+  sstep [hr5, requireRecorded_src, RattleAMM.offLpMint]
   iterate 4 bstep [hr5, x5_0, x5_6, x5_7, x5_8, x5_9, x5_10, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14]
   obtain ⟨v6, e6, rg6, hQ6, x6_0, x6_6, x6_7, x6_8, x6_9, x6_10, h⟩ :=
     call_step (by simp) requireRecorded_does (by simp) trivial h
@@ -189,9 +189,9 @@ theorem dphase2c {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
   by_cases hr6 : recorded s c1 c5 80 = true
   case neg =>
     iterate 1 bstep [x6_0, hr6]
-    sstep [hr6, LeanAmm.offLpMint]
+    sstep [hr6, RattleAMM.offLpMint]
     exact fin_exit (pc := 2458) (by simp) h (by simp [fail_apply, andThen_err, set_apply, code, x6_0, hr6]) (by simp only [after, fail_apply, andThen_err]; agree_tac hag)
-  sstep [hr6, requireRecorded_src, LeanAmm.offLpMint]
+  sstep [hr6, requireRecorded_src, RattleAMM.offLpMint]
   iterate 4 bstep [hr6, x6_0, x6_6, x6_7, x6_8, x6_9, x6_10, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14]
   obtain ⟨v7, e7, rg7, hQ7, x7_0, x7_6, x7_7, x7_8, x7_9, x7_10, h⟩ :=
     call_step (by simp) requireRecorded_does (by simp) trivial h
@@ -202,9 +202,9 @@ theorem dphase2c {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
   by_cases hr7 : recorded s c1 c6 112 = true
   case neg =>
     iterate 1 bstep [x7_0, hr7]
-    sstep [hr7, LeanAmm.offLpMint]
+    sstep [hr7, RattleAMM.offLpMint]
     exact fin_exit (pc := 2458) (by simp) h (by simp [fail_apply, andThen_err, set_apply, code, x7_0, hr7]) (by simp only [after, fail_apply, andThen_err]; agree_tac hag)
-  sstep [hr7, requireRecorded_src, LeanAmm.offLpMint]
+  sstep [hr7, requireRecorded_src, RattleAMM.offLpMint]
   iterate 4 bstep [hr7, x7_0, x7_6, x7_7, x7_8, x7_9, x7_10, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14]
   obtain ⟨v8, e8, rg8, hQ8, x8_0, x8_6, x8_7, x8_8, x8_9, x8_10, h⟩ :=
     call_step (by simp) requireRecorded_does (by simp) trivial h
@@ -215,9 +215,9 @@ theorem dphase2c {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
   by_cases hr8 : recorded s c1 c9 144 = true
   case neg =>
     iterate 3 bstep [x8_0, hr8]
-    sstep [hr8, LeanAmm.offLpMint]
+    sstep [hr8, RattleAMM.offLpMint]
     exact fin_exit (pc := 2458) (by simp) h (by simp [fail_apply, andThen_err, set_apply, code, x8_0, hr8]) (by simp only [after, fail_apply, andThen_err]; agree_tac hag)
-  sstep [hr8, requireRecorded_src, LeanAmm.offLpMint]
+  sstep [hr8, requireRecorded_src, RattleAMM.offLpMint]
   iterate 2 bstep [hr8, x8_0, x8_6, x8_7, x8_8, x8_9, x8_10, s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14]
   have key := dphase3 hH hK htA' hcpi hsp hag hc0 hc1 hc2 hc3 hc4 hc5 hc6 hc7 hc8 hc9 hc10 hc11 hpA hpB hl0 hl2 hl3
     hl4 hl5 hl6 hl7 hl8 hl9 hl10 hg0 hg1 hg2 hg3 hg4 hg5 hg6 hg7 hg8 hg9 hix

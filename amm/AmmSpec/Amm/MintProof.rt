@@ -4,7 +4,7 @@ import AmmSpec.Amm.BurnProof
 # The AMM build's signed token mint
 
 lean-svm's `tokenMintToSigned` shares one outlined function, `cpiExecMintTo` (Kit's copy `Kit.cpiExecMT`): in
-build/lean_amm.so it is at 1856, the token program in r1, the three accounts' words at r2, the amount in r3, the
+build/rattle_amm.so it is at 1856, the token program in r1, the three accounts' words at r2, the amount in r3, the
 signer seeds in r4. `mint_refines`: it does what the source's `cpiExecMT` does.
 -/
 
@@ -13,7 +13,7 @@ set_option linter.unusedSimpArgs false
 namespace Spec.Amm
 open LeanSVM
 
-local notation "is" => Built.lean_amm.insns
+local notation "is" => Built.rattle_amm.insns
 
 /-- The function at 1856 does what the source's `cpiExecMT` does: called with the token program in r1, the three
 accounts' words at r2 (below the callee's frame; each account in the input region with at most 10 MiB of data), the

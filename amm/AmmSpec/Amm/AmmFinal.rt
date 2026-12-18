@@ -6,7 +6,7 @@ import AmmSpec.Amm.RefusedFinal
 /-!
 # The AMM build refines its source
 
-`amm_refines_cpi`: build/lean_amm.so refines `LeanAmm.entrypoint` on the inputs `AmmIx` lists: every run of the
+`amm_refines_cpi`: build/rattle_amm.so refines `RattleAMM.entrypoint` on the inputs `AmmIx` lists: every run of the
 build's instruction words that finishes, as the kit's sBPF semantics run them, ends with the source's exit code and
 leaves the input region (the accounts) as the source leaves it. `AmmIx` lists pool openings (`OpenPoolIx`), deposits
 (`DepositIx`), swaps (`SwapIx`), withdrawals (`WithdrawIx`), curve openings (`OpenCurveIx`), and inputs the program
@@ -71,7 +71,7 @@ def AmmIx (env : SvmState) : Prop :=
 
 theorem amm_refines_cpi :
     RefinesOn (fun env => AmmIx env ∧ CpiSeesContents env.cpiHandler ∧ CpiLensBounded env.cpiHandler ∧
-      CpiKeepsLens env.cpiHandler) Built.lean_amm LeanAmm.entrypoint := by
+      CpiKeepsLens env.cpiHandler) Built.rattle_amm RattleAMM.entrypoint := by
   refine refinesOn_mono (refinesOn_or amm_swap_refines_cpi (refinesOn_or amm_deposit_refines_cpi
     (refinesOn_or amm_withdraw_refines_cpi (refinesOn_or amm_open_pool_refines_cpi
       (refinesOn_or amm_open_curve_refines_cpi amm_refused_refines))))) ?_

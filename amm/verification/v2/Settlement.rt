@@ -1,5 +1,5 @@
-import LeanAmmV2.Proofs.CompiledIsolation
-import LeanAmmV2.Proofs.CompiledCoverage
+import RattleAMMV2.Proofs.CompiledIsolation
+import RattleAMMV2.Proofs.CompiledCoverage
 
 /-!
 Additional checks on the pinned v2 interpreter. The ordinary run is unchanged.
@@ -7,7 +7,7 @@ We check two observation boundaries and the *change* in each vault's backing.
 Neither guard tests the user's minimum or compares final assets with liabilities.
 The theorem derives those properties from the compiled checks.
 -/
-namespace LeanAmmV2.Compiled.Flow.Settlement
+namespace RattleAMMV2.Compiled.Flow.Settlement
 open Spec LeanSVM Coverage
 
 variable {code : Array Insn} {s t : SvmState} {m : Mach} {p : Prog}
@@ -103,4 +103,4 @@ theorem settled {fuel : Nat} (hp : p.entry = 0)
   exact minOut
 
 #print axioms settled
-end LeanAmmV2.Compiled.Flow.Settlement
+end RattleAMMV2.Compiled.Flow.Settlement

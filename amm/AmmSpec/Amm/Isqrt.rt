@@ -14,7 +14,7 @@ namespace Spec.Amm
 open LeanSVM
 open Lean Meta Elab Term
 
-local notation "is" => Built.lean_amm.insns
+local notation "is" => Built.rattle_amm.insns
 
 /-- lean-svm's private `isqrtLoop`, by its name. -/
 elab "isqrtLoopP%" : term => do

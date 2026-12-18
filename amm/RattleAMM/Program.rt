@@ -24,7 +24,7 @@ real funds needs and that example lacks:
   and authority must be the ones the pool recorded.
 * **Arithmetic that cannot wrap:** 128-bit intermediate products, checked sums, results refused when
   they do not fit; deposits pay for their shares rounded up, withdrawals are paid rounded down
-  (`LeanAmm.Math` proves both never lower what a share is worth), and the first deposit leaves 1,000
+  (`RattleAMM.Math` proves both never lower what a share is worth), and the first deposit leaves 1,000
   shares with the pool for ever.
 
 ## Accounts and instructions
@@ -70,7 +70,7 @@ open LeanSVM
 open LeanSVM.Math
 open LeanSVM.CPI
 
-namespace LeanAmm
+namespace RattleAMM
 
 /-- "LEANAMM1", little-endian. -/
 abbrev magic : UInt64 := 0x314d4d414e41454c
@@ -204,9 +204,9 @@ that grows with both will do: only proportions matter after). -/
 /-! ## The arithmetic of each instruction
 
 Each instruction's amounts are worked out by one of these functions, which the instruction calls and
-then acts on: the tokens it moves and the counts it writes are these functions' results. `LeanAmm.Verify`
+then acts on: the tokens it moves and the counts it writes are these functions' results. `RattleAMM.Verify`
 proves, of these very functions as lean-svm runs them, that whenever one succeeds its results are the
-formulas of `LeanAmm.Math` and keep the pool's invariants. -/
+formulas of `RattleAMM.Math` and keep the pool's invariants. -/
 
 /-- A swap of `amountIn` into a pool holding `resIn` of that token and `resOut` of the other, with a
 fee of `fee`: what it pays out, and the two reserves after. Refused if either reserve is empty, the fee
@@ -509,4 +509,4 @@ def entrypoint (input : Ptr) : SolanaM Unit := do
   else
     SolanaM.fail Err.invalidInstructionData
 
-end LeanAmm
+end RattleAMM

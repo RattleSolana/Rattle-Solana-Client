@@ -6,12 +6,12 @@ set_option linter.unusedSimpArgs false
 namespace Spec.Amm
 open LeanSVM
 
-local notation "is" => Built.lean_amm.insns
+local notation "is" => Built.rattle_amm.insns
 
 section
-open LeanSVM.Math LeanSVM.CPI LeanAmm
+open LeanSVM.Math LeanSVM.CPI RattleAMM
 
-/-- A deposit's source from its first transfer (`LeanAmm.deposit`'s text from there, either branch). -/
+/-- A deposit's source from its first transfer (`RattleAMM.deposit`'s text from there, either branch). -/
 def drest5 (a0 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 pA pB : UInt64) (payA payB shares newA newB newSupply : UInt64)
     (bump decA decB : UInt8) : SolanaM Unit := do
   let d := AccountView.dataPtr c1
@@ -279,7 +279,7 @@ theorem dphase5n {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
   have hT2N : T2.stackSp.toNat = b2.toNat - 344 := by
     rw [hspB, UInt64.toNat_sub_of_le _ _ (UInt64.le_iff_toNat_le.mpr (by simp; omega))]; simp
   obtain ⟨S3, hS3eq, hS3c, hS3p, hS3a, a0', a1', a2', l1, l2, l3, l4, l5, l6, l7, l8, m0, m1, m2, m3, m4⟩ :=
-    tmts_facts c11 c9 c10 c2 shares LeanAmm.tagAuth (c1 + 8) bump T2 (by omega) (by omega)
+    tmts_facts c11 c9 c10 c2 shares RattleAMM.tagAuth (c1 + 8) bump T2 (by omega) (by omega)
   rw [hS3eq]
   have hb3N : (T2.stackSp - 104).toNat + 104 = T2.stackSp.toNat := by
     rw [UInt64.toNat_sub_of_le _ _ (UInt64.le_iff_toNat_le.mpr (by simp; omega))]; simp; omega
@@ -386,7 +386,7 @@ theorem dphase5n {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
   have z17 := z _ _ (by decide) (by decide) v17; have z18 := z _ _ (by decide) (by decide) v18
   have z19 := z _ _ (by decide) (by decide) v19
   clear z
-  sstep [storeU64, rawStoreU64, UInt64.add_assoc, UInt64.reduceAdd, LeanAmm.offShares]
+  sstep [storeU64, rawStoreU64, UInt64.add_assoc, UInt64.reduceAdd, RattleAMM.offShares]
   iterate 9 bstep [w0, w6, w7, w8, w9, w10, hk3, z17, z18, z19, rd_w64_in1]
   exact fin_exit (pc := 2322) (by simp) h (by simp [set_apply, code]) (by simp only [after]; exact ((hagT3.write64 _ _).write64 _ _).write64 _ _)
 
@@ -621,7 +621,7 @@ theorem dphase5f {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
   have hT2N : T2.stackSp.toNat = b2.toNat - 344 := by
     rw [hspB, UInt64.toNat_sub_of_le _ _ (UInt64.le_iff_toNat_le.mpr (by simp; omega))]; simp
   obtain ⟨S3, hS3eq, hS3c, hS3p, hS3a, a0', a1', a2', l1, l2, l3, l4, l5, l6, l7, l8, m0, m1, m2, m3, m4⟩ :=
-    tmts_facts c11 c9 c10 c2 shares LeanAmm.tagAuth (c1 + 8) bump T2 (by omega) (by omega)
+    tmts_facts c11 c9 c10 c2 shares RattleAMM.tagAuth (c1 + 8) bump T2 (by omega) (by omega)
   rw [hS3eq]
   have hb3N : (T2.stackSp - 104).toNat + 104 = T2.stackSp.toNat := by
     rw [UInt64.toNat_sub_of_le _ _ (UInt64.le_iff_toNat_le.mpr (by simp; omega))]; simp; omega
@@ -726,7 +726,7 @@ theorem dphase5f {f : Frame} {o : Out} {s E : SvmState} {rg : Nat → UInt64}
     simp (disch := first | decide | addr_omega) only [rdlit64, rdlit8, rdlit32]
     exact he
   clear z
-  sstep [storeU64, rawStoreU64, UInt64.add_assoc, UInt64.reduceAdd, LeanAmm.offShares]
+  sstep [storeU64, rawStoreU64, UInt64.add_assoc, UInt64.reduceAdd, RattleAMM.offShares]
   iterate 6 bstep [w0, w6, w7, w8, w9, w10, f6, f7, f8, e6, e7, e8, hk3, r6, r7, r8, rd_w64_in1]
   exact fin_exit (pc := 2450) (by simp) h (by simp [set_apply, code]) (by simp only [after]; exact ((hagT3.write64 _ _).write64 _ _).write64 _ _)
 

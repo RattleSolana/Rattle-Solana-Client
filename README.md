@@ -120,7 +120,7 @@ The specification in `amm/AmmSpec` states the program's guarantees:
 
 | Folder | Contents |
 |---|---|
-| `amm/LeanAmm/` | The program: instructions, the pool formulas, and the checks on accounts and mints |
+| `amm/RattleAMM/` | The program: instructions, the pool formulas, and the checks on accounts and mints |
 | `amm/AmmSpec/` | The specification of the program and its formulas |
 | `amm/AmmProofs/` | The proofs that the program meets its specification |
 | `amm/RefProgs/`, `amm/Refine*.rt` | The refinement from the program's source to its compiled form |

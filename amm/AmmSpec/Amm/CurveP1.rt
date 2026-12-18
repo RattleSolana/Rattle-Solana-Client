@@ -4,7 +4,7 @@ import AmmSpec.Amm.OpenP1
 /-!
 # The AMM build's curve opening
 
-`open_curve_refines`: the function at 604 does what `LeanAmm.openCurve` does, under `OpenCurveRefines`' layout
+`open_curve_refines`: the function at 604 does what `RattleAMM.openCurve` does, under `OpenCurveRefines`' layout
 hypotheses, for every CPI handler that sees only what a called program sees.
 -/
 
@@ -13,9 +13,9 @@ set_option linter.unusedSimpArgs false
 namespace Spec.Amm
 open LeanSVM
 
-local notation "is" => Built.lean_amm.insns
+local notation "is" => Built.rattle_amm.insns
 
-/-- The function at 604 does what `LeanAmm.openCurve` does, for memories satisfying `H`, as `OpenPoolRefines`
+/-- The function at 604 does what `RattleAMM.openCurve` does, for memories satisfying `H`, as `OpenPoolRefines`
 says of a pool: its program id and instruction (r2, r3) and its twelve accounts (from r1) lie in the input region,
 and its frame is the one the entrypoint gives it. -/
 def OpenCurveRefines (H : SvmState → Prop) : Prop :=
@@ -23,8 +23,8 @@ def OpenCurveRefines (H : SvmState → Prop) : Prop :=
     { s with mem := e.mem } = e → AgreeFrom inputStart e s → s.stackSp = 0x200001000 →
     InInput (reg 2) → InInput (reg 3) → AcctsN' s (reg 1) 11 → reg 10 = 0x200002000 →
     Halts is ⟨reg, 604, [f], e⟩ o →
-    ∃ e', Returns is f [] ((LeanAmm.openCurve (reg 1) (reg 2) (reg 3) (reg 4)).runEntry s).1 e' o ∧
-      AgreeFrom inputStart e' ((LeanAmm.openCurve (reg 1) (reg 2) (reg 3) (reg 4)).runEntry s).2
+    ∃ e', Returns is f [] ((RattleAMM.openCurve (reg 1) (reg 2) (reg 3) (reg 4)).runEntry s).1 e' o ∧
+      AgreeFrom inputStart e' ((RattleAMM.openCurve (reg 1) (reg 2) (reg 3) (reg 4)).runEntry s).2
 
 set_option maxHeartbeats 4000000 in
 theorem open_curve_refines : OpenCurveRefines (fun s => CpiSeesContents s.cpiHandler) := by
@@ -55,7 +55,7 @@ theorem open_curve_refines : OpenCurveRefines (fun s => CpiSeesContents s.cpiHan
   generalize hn9 : nextAcc s c8 = c9 at *
   generalize hn10 : nextAcc s c9 = c10 at *
   generalize hn11 : nextAcc s c10 = c11 at *
-  unfold LeanAmm.openCurve
+  unfold RattleAMM.openCurve
   simp (config := { implicitDefEqProofs := false }) only [↓bind_apply, SolanaM.require, andThen_ok]
   have E8 : ∀ c k : UInt64, InInput c → k.toNat ≤ 2 ^ 20 → e.readU8 (c + k) = s.readU8 (c + k) := fun c k hc hk =>
     readU8_agree hag (inIn_add hc k hk).1
@@ -69,7 +69,7 @@ theorem open_curve_refines : OpenCurveRefines (fun s => CpiSeesContents s.cpiHan
     sstep [this]
     exact fin_exit (pc := 901) (by simp) h (by simp [set_apply, code]) (by simp only [after]; agree_tac hag)
   have hl20 : reg 4 ≥ 20 := by simpa using hlen
-  sstep [hl20, LeanAmm.openCore, AccountView.requireNonDup]
+  sstep [hl20, RattleAMM.openCore, AccountView.requireNonDup]
   bstep [hr10, hlen]
   bstep [hr10, E8']
   by_cases hnd : s.readU8 (reg 1) = 255
@@ -194,7 +194,7 @@ theorem open_curve_refines : OpenCurveRefines (fun s => CpiSeesContents s.cpiHan
     (by simp (disch := decide) only [Kit.readU64_writeU64_same, rdlit64])
     (by simp (disch := decide) only [Kit.readU64_writeU64_same, rdlit64]) h
   unfold crest2 at key
-  simp only [LeanAmm.tokenProgramAt] at key ⊢
+  simp only [RattleAMM.tokenProgramAt] at key ⊢
   sstep_at key
   sstep []
   exact key
